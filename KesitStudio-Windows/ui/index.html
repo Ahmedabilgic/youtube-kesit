@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f97316'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='3'/%3E%3Ccircle cx='10.5' cy='21.5' r='3'/%3E%3Cline x1='23.5' y1='8.5' x2='12.8' y2='19.2'/%3E%3Cline x1='17.8' y1='17.8' x2='23.5' y2='23.5'/%3E%3Cline x1='12.8' y1='12.8' x2='15.8' y2='15.8'/%3E%3C/g%3E%3C/svg%3E" />
+  <title>Kesit Stüdyosu — Video İndir &amp; Kırp</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --surface: #1f232c;
+      --hover: #282d38;
+      --border: #2c3240;
+      --border-strong: #3e4658;
+      --text: #f3f4f8;
+      --muted: #9aa3b4;
+      --subtle: #6e7788;
+      --accent: #f97316;
+      --accent-hover: #fb923c;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.4);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f5f3;
+      --card: #ffffff;
+      --surface: #f0f1ee;
+      --hover: #e5e7e3;
+      --border: #dfe2dc;
+      --border-strong: #c5c9c1;
+      --text: #16181d;
+      --muted: #525866;
+      --subtle: #808796;
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-soft: rgba(234, 88, 12, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --danger-bg: rgba(217, 45, 32, 0.08);
+      --danger-border: rgba(217, 45, 32, 0.3);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 18px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 12px;
+      color: var(--subtle);
+      margin-top: -2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-btn:hover { background: var(--hover); color: var(--text); }
+
+    /* Source Card */
+    .source-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .url-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .url-input:focus { border-color: var(--accent); background: var(--card); }
+    .url-input::placeholder { color: var(--subtle); }
+
+    .site-hints {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--subtle);
+      flex-wrap: wrap;
+    }
+
+    .browser-cookie-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-select {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+
+    /* Local Dropzone */
+    .local-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 11px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .local-bar.visible { display: flex; }
+    .local-bar.dragover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .local-bar-info strong { display: block; font-size: 14px; }
+    .local-bar-info span { font-size: 12px; color: var(--muted); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13.5px;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, opacity 0.14s, transform 0.08s;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm { height: 34px; padding: 0 12px; font-size: 12.5px; border-radius: 8px; }
+    .btn-xs { height: 28px; padding: 0 9px; font-size: 12px; border-radius: 7px; }
+
+    /* Studio Card */
+    .studio {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #07080b;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .stage-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      text-align: center;
+      color: #9aa3b4;
+    }
+
+    .stage-empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+    }
+
+    .stage-empty p { margin: 0; max-width: 390px; font-size: 13.5px; }
+
+    #ytPlayerMount, #mainVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: none;
+      background: #000;
+    }
+
+    #ytPlayerMount.visible, #mainVideo.visible { display: block; }
+
+    .stage-loading {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(7, 8, 11, 0.84);
+      color: #f3f4f8;
+      font-size: 13.5px;
+      z-index: 4;
+    }
+
+    .stage-loading.visible { display: flex; }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .site-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .site-badge.visible { display: inline-block; }
+
+    .meta-title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .meta-link-btn.visible { display: inline-flex; }
+    .meta-link-btn:hover { background: var(--hover); color: var(--text); }
+
+    /* Controls */
+    .controls {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .banner {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .banner.visible { display: flex; }
+    .banner.error { background: var(--danger-bg); border: 1px solid var(--danger-border); }
+    .banner.success { background: var(--ok-soft); border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--border)); }
+
+    .clip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .clip-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .clip-toggle-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .readout-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .clip-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .clip-controls-body.dimmed {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .scrubber-wrap {
+      position: relative;
+      padding: 14px 0;
+      user-select: none;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .scrubber-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .scrubber-range {
+      position: absolute;
+      top: -1px;
+      bottom: -1px;
+      background: var(--accent);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .scrubber-playhead {
+      position: absolute;
+      top: -6px;
+      bottom: -6px;
+      width: 2px;
+      background: var(--text);
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .scrubber-handle {
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      transform: translate(-50%, -50%);
+      cursor: ew-resize;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+    }
+
+    .scrubber-handle::after {
+      content: "";
+      width: 2px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .scrubber-handle:hover, .scrubber-handle.dragging {
+      background: var(--accent);
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    .scrubber-handle:hover::after, .scrubber-handle.dragging::after { background: #fff; }
+
+    .ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--subtle);
+    }
+
+    .range-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .time-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .time-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .time-card-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    .time-input {
+      width: 100%;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .time-input:focus { border-color: var(--accent); }
+
+    .nudge-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .nudge-btn {
+      height: 27px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .nudge-btn:hover { background: var(--hover); color: var(--text); }
+
+    /* Options & Action Row */
+    .options-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .select, .text-input {
+      height: 40px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .select:focus, .text-input:focus { border-color: var(--accent); }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .precise-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .precise-label input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .download-btn {
+      min-width: 210px;
+      font-size: 15px;
+    }
+
+    /* Live Progress */
+    .progress-box {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-box.visible { display: flex; }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 50;
+      padding: 10px 15px;
+      border-radius: 10px;
+      background: #171a21;
+      color: #f3f4f8;
+      border: 1px solid #2f3646;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 720px) {
+      .url-row { flex-direction: column; }
+      .range-grid, .options-row { grid-template-columns: 1fr; }
+      .action-bar { flex-direction: column; align-items: stretch; }
+      .download-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>Kesit Stüdyosu</h1>
+          <small>Her siteden video/müzik indir veya yerel videonu kırp</small>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-switch" role="tablist">
+          <button id="modeOnlineBtn" class="mode-btn active" type="button">İnternetten İndir</button>
+          <button id="modeLocalBtn" class="mode-btn" type="button">Yerel Video Kırp</button>
+        </div>
+
+        <button id="openOutFolderBtn" class="icon-btn" type="button" title="İndirilenler\Kesit klasörünü aç" aria-label="Klasörü aç">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </button>
+
+        <button id="themeBtn" class="icon-btn" type="button" title="Temayı değiştir" aria-label="Temayı değiştir">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Source Bar -->
+    <section class="source-card">
+      <div id="onlineSourceBox">
+        <div class="url-row">
+          <input id="urlInput" class="url-input" type="text" placeholder="Video linkini yapıştır (YouTube, Instagram, TikTok, X, Twitch, Reddit, Vimeo...)" autocomplete="off" spellcheck="false" />
+          <button id="pasteBtn" class="btn" type="button">Yapıştır</button>
+          <button id="loadBtn" class="btn btn-primary" type="button">Yükle</button>
+        </div>
+        <div class="site-hints">
+          <span>YouTube · Instagram · TikTok · X (Twitter) · Twitch · Reddit · Vimeo · Facebook · SoundCloud</span>
+          <label class="browser-cookie-wrap" title="Giriş gerektiren Instagram/X/YouTube videoları için tarayıcı oturumunu kullan">
+            <span>Tarayıcı Oturumu:</span>
+            <select id="browserCookieSelect" class="mini-select">
+              <option value="" selected>Kapalı (Normal)</option>
+              <option value="chrome">Chrome</option>
+              <option value="edge">Edge</option>
+              <option value="firefox">Firefox</option>
+              <option value="brave">Brave</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="localSourceBox" class="local-bar" role="button" tabindex="0">
+        <div class="local-bar-info">
+          <strong id="localFileLabel">Bilgisayarından video seç veya buraya sürükle-bırak</strong>
+          <span>MP4, MKV, MOV, AVI, WebM, MP3, WAV — Büyük 4K videolar bile kopyalanmadan anında açılır</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="nativePickBtn" class="btn btn-primary btn-sm" type="button">Bilgisayardan Seç</button>
+          <button id="browserPickBtn" class="btn btn-sm" type="button">Gözat</button>
+        </div>
+        <input id="localFileInput" type="file" accept="video/*,audio/*" hidden />
+      </div>
+    </section>
+
+    <!-- Studio Stage & Controls -->
+    <section class="studio">
+      <div class="stage">
+        <div id="stageEmpty" class="stage-empty">
+          <div class="stage-empty-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </div>
+          <p id="stageEmptyText">Yukarıya herhangi bir siteden video linki yapıştır; videoyu izleyerek kırp ve doğrudan MP4 veya en yüksek kalite müzik olarak indir.</p>
+        </div>
+        <div id="ytPlayerMount"></div>
+        <video id="mainVideo" controls playsinline></video>
+        <div id="stageLoading" class="stage-loading">
+          <div class="spinner"></div>
+          <span id="stageLoadingText">Video hazırlanıyor...</span>
+        </div>
+      </div>
+
+      <div class="meta-bar">
+        <div class="meta-left">
+          <span id="siteBadge" class="site-badge">YouTube</span>
+          <div id="videoTitle" class="meta-title">Video yüklenmedi</div>
+        </div>
+        <button id="altPlayerBtn" class="meta-link-btn" type="button">Doğrudan akışa geç</button>
+      </div>
+
+      <div class="controls">
+        <div id="errorBanner" class="banner error" role="alert"></div>
+        <div id="successBanner" class="banner success" role="status">
+          <span id="successText"></span>
+          <div style="display:flex;gap:8px;">
+            <button id="revealFileBtn" class="btn btn-sm btn-primary" type="button">Klasörde Göster</button>
+          </div>
+        </div>
+
+        <div class="clip-header">
+          <label id="clipToggleWrap" class="clip-toggle-label">
+            <input id="clipEnabledToggle" type="checkbox" checked />
+            <span>Sadece seçili kesiti kırp</span>
+          </label>
+          <div class="readout-right">
+            <span>Şu An: <strong id="curTimeText">00:00</strong></span>
+            <span id="clipLenPill" class="clip-pill">Kesit: 00:30</span>
+          </div>
+        </div>
+
+        <div id="clipControlsBody" class="clip-controls-body">
+          <div id="scrubberWrap" class="scrubber-wrap">
+            <div class="scrubber-track">
+              <div id="scrubberRange" class="scrubber-range" style="left:0%;width:10%;"></div>
+              <div id="scrubberPlayhead" class="scrubber-playhead" style="left:0%;"></div>
+              <div id="handleStart" class="scrubber-handle" style="left:0%;" title="Başlangıç"></div>
+              <div id="handleEnd" class="scrubber-handle" style="left:10%;" title="Bitiş"></div>
+            </div>
+          </div>
+          <div id="ticks" class="ticks">
+            <span>00:00</span><span>01:15</span><span>02:30</span><span>03:45</span><span>05:00</span>
+          </div>
+
+          <div class="range-grid">
+            <div class="time-card">
+              <div class="time-card-head">
+                <span class="time-card-label">Başlangıç</span>
+                <button id="setStartBtn" class="btn btn-xs" type="button">Şu Anı Al (I)</button>
+              </div>
+              <input id="startInput" class="time-input" type="text" value="00:00" aria-label="Başlangıç" />
+              <div class="nudge-row">
+                <button class="nudge-btn" type="button" data-t="start" data-d="-5">-5s</button>
+                <button class="nudge-btn" type="button" data-t="start" data-d="-1">-1s</button>
+                <button class="nudge-btn" type="button" data-t="start" data-d="1">+1s</button>
+                <button class="nudge-btn" type="button" data-t="start" data-d="5">+5s</button>
+              </div>
+            </div>
+
+            <div class="time-card">
+              <div class="time-card-head">
+                <span class="time-card-label">Bitiş</span>
+                <button id="setEndBtn" class="btn btn-xs" type="button">Şu Anı Al (O)</button>
+              </div>
+              <input id="endInput" class="time-input" type="text" value="00:30" aria-label="Bitiş" />
+              <div class="nudge-row">
+                <button class="nudge-btn" type="button" data-t="end" data-d="-5">-5s</button>
+                <button class="nudge-btn" type="button" data-t="end" data-d="-1">-1s</button>
+                <button class="nudge-btn" type="button" data-t="end" data-d="1">+1s</button>
+                <button class="nudge-btn" type="button" data-t="end" data-d="5">+5s</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="options-row">
+          <div class="field">
+            <label for="formatSelect">Format</label>
+            <select id="formatSelect" class="select">
+              <option value="mp4" selected>Video — MP4</option>
+              <option value="mp3">Müzik — MP3 (320 kbps En Yüksek)</option>
+              <option value="flac">Müzik — FLAC (Kayıpsız)</option>
+              <option value="m4a">Müzik — M4A (Yüksek)</option>
+              <option value="wav">Müzik — WAV (Kayıpsız)</option>
+            </select>
+          </div>
+
+          <div class="field" id="qualityField">
+            <label for="qualitySelect">Video Kalitesi</label>
+            <select id="qualitySelect" class="select">
+              <option value="best" selected>En Yüksek Mevcut</option>
+              <option value="1080">1080p Full HD</option>
+              <option value="720">720p HD</option>
+              <option value="480">480p SD</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filenameInput">Dosya Adı (Opsiyonel)</label>
+            <input id="filenameInput" class="text-input" type="text" placeholder="Otomatik isim" />
+          </div>
+        </div>
+
+        <div id="progressBox" class="progress-box">
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+          <div class="progress-meta">
+            <span id="progressText">Hazırlanıyor...</span>
+            <strong id="progressPct">0%</strong>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <div class="action-left">
+            <button id="previewBtn" class="btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span id="previewLabel">Kesiti Önizle</span>
+            </button>
+
+            <label class="precise-label" title="Tam seçtiğin saniyeden kare hassasiyetinde keser; kapatırsan çok daha hızlı (kayıpsız) keser">
+              <input id="preciseToggle" type="checkbox" checked />
+              <span>Hassas saniye kesimi</span>
+            </label>
+          </div>
+
+          <button id="downloadBtn" class="btn btn-primary download-btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="downloadBtnLabel">MP4 İndir</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        modeOnlineBtn: $("modeOnlineBtn"),
+        modeLocalBtn: $("modeLocalBtn"),
+        openOutFolderBtn: $("openOutFolderBtn"),
+        themeBtn: $("themeBtn"),
+        onlineSourceBox: $("onlineSourceBox"),
+        localSourceBox: $("localSourceBox"),
+        urlInput: $("urlInput"),
+        pasteBtn: $("pasteBtn"),
+        loadBtn: $("loadBtn"),
+        browserCookieSelect: $("browserCookieSelect"),
+        localFileLabel: $("localFileLabel"),
+        nativePickBtn: $("nativePickBtn"),
+        browserPickBtn: $("browserPickBtn"),
+        localFileInput: $("localFileInput"),
+        stageEmpty: $("stageEmpty"),
+        stageEmptyText: $("stageEmptyText"),
+        ytPlayerMount: $("ytPlayerMount"),
+        mainVideo: $("mainVideo"),
+        stageLoading: $("stageLoading"),
+        stageLoadingText: $("stageLoadingText"),
+        siteBadge: $("siteBadge"),
+        videoTitle: $("videoTitle"),
+        altPlayerBtn: $("altPlayerBtn"),
+        errorBanner: $("errorBanner"),
+        successBanner: $("successBanner"),
+        successText: $("successText"),
+        revealFileBtn: $("revealFileBtn"),
+        clipToggleWrap: $("clipToggleWrap"),
+        clipEnabledToggle: $("clipEnabledToggle"),
+        clipControlsBody: $("clipControlsBody"),
+        curTimeText: $("curTimeText"),
+        clipLenPill: $("clipLenPill"),
+        scrubberWrap: $("scrubberWrap"),
+        scrubberRange: $("scrubberRange"),
+        scrubberPlayhead: $("scrubberPlayhead"),
+        handleStart: $("handleStart"),
+        handleEnd: $("handleEnd"),
+        ticks: $("ticks"),
+        startInput: $("startInput"),
+        endInput: $("endInput"),
+        setStartBtn: $("setStartBtn"),
+        setEndBtn: $("setEndBtn"),
+        formatSelect: $("formatSelect"),
+        qualityField: $("qualityField"),
+        qualitySelect: $("qualitySelect"),
+        filenameInput: $("filenameInput"),
+        progressBox: $("progressBox"),
+        progressFill: $("progressFill"),
+        progressText: $("progressText"),
+        progressPct: $("progressPct"),
+        previewBtn: $("previewBtn"),
+        previewLabel: $("previewLabel"),
+        preciseToggle: $("preciseToggle"),
+        downloadBtn: $("downloadBtn"),
+        downloadBtnLabel: $("downloadBtnLabel"),
+        toast: $("toast")
+      };
+
+      const state = {
+        mode: "online", // "online" | "local"
+        onlineUrl: "",
+        youtubeId: "",
+        localToken: "",
+        localName: "",
+        duration: 300,
+        startSec: 0,
+        endSec: 30,
+        currentSec: 0,
+        isLooping: false,
+        usingHtmlVideo: false,
+        ytPlayer: null,
+        ytReady: false,
+        ytApiLoaded: false,
+        lastJobId: "",
+        isWindows: true
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
+      }
+
+      function showError(msg) {
+        els.successBanner.classList.remove("visible");
+        if (!msg) {
+          els.errorBanner.classList.remove("visible");
+          els.errorBanner.textContent = "";
+          return;
+        }
+        els.errorBanner.textContent = msg;
+        els.errorBanner.classList.add("visible");
+      }
+
+      function showSuccess(msg, jobId) {
+        showError("");
+        state.lastJobId = jobId || "";
+        els.successText.textContent = msg;
+        els.successBanner.classList.add("visible");
+      }
+
+      function setLoading(show, text = "Video yükleniyor...") {
+        els.stageLoadingText.textContent = text;
+        els.stageLoading.classList.toggle("visible", show);
+      }
+
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+      function fmt(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const p = (n) => String(n).padStart(2, "0");
+        return h > 0 ? `${p(h)}:${p(m)}:${p(r)}` : `${p(m)}:${p(r)}`;
+      }
+
+      function fmtFull(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const p = (n) => String(n).padStart(2, "0");
+        return `${p(h)}:${p(m)}:${p(r)}`;
+      }
+
+      function parseTime(str) {
+        if (!str) return null;
+        const clean = String(str).trim();
+        if (/^\d+$/.test(clean)) return parseInt(clean, 10);
+        const parts = clean.split(":").map((x) => Number(x.trim()));
+        if (parts.some((n) => Number.isNaN(n) || n < 0)) return null;
+        if (parts.length === 2) return Math.floor(parts[0] * 60 + parts[1]);
+        if (parts.length === 3) return Math.floor(parts[0] * 3600 + parts[1] * 60 + parts[2]);
+        return null;
+      }
+
+      function extractYoutubeId(input) {
+        const raw = String(input || "").trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+        try {
+          const u = new URL(/^https?:\/\//i.test(raw) ? raw : "https://" + raw);
+          const host = u.hostname.replace(/^www\./, "").toLowerCase();
+          if (host === "youtu.be") {
+            const id = u.pathname.split("/").filter(Boolean)[0];
+            if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
+          } else if (host.endsWith("youtube.com") || host === "youtube-nocookie.com") {
+            if (u.pathname === "/watch") {
+              const id = u.searchParams.get("v");
+              if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
+            }
+            const segs = u.pathname.split("/").filter(Boolean);
+            if (["shorts", "embed", "live", "v"].includes(segs[0]) && /^[a-zA-Z0-9_-]{11}$/.test(segs[1] || "")) {
+              return segs[1];
+            }
+          }
+        } catch (_) {}
+        return "";
+      }
+
+      function updateActionLabel() {
+        const fmtUpper = els.formatSelect.value.toUpperCase();
+        const isVideo = els.formatSelect.value === "mp4";
+        els.qualityField.style.opacity = isVideo && state.mode === "online" ? "1" : "0.4";
+        els.qualitySelect.disabled = !(isVideo && state.mode === "online");
+
+        if (state.mode === "local") {
+          els.downloadBtnLabel.textContent = `${fmtUpper} Olarak Kırp & Kaydet`;
+        } else {
+          const clipOn = els.clipEnabledToggle.checked;
+          els.downloadBtnLabel.textContent = clipOn ? `Kesiti ${fmtUpper} İndir` : `Tam ${fmtUpper} İndir`;
+        }
+      }
+
+      function updateUI() {
+        const dur = Math.max(2, state.duration);
+        state.startSec = clamp(state.startSec, 0, dur - 1);
+        state.endSec = clamp(state.endSec, state.startSec + 1, dur);
+
+        const sPct = (state.startSec / dur) * 100;
+        const ePct = (state.endSec / dur) * 100;
+        const cPct = (clamp(state.currentSec, 0, dur) / dur) * 100;
+
+        els.scrubberRange.style.left = `${sPct}%`;
+        els.scrubberRange.style.width = `${Math.max(0.5, ePct - sPct)}%`;
+        els.handleStart.style.left = `${sPct}%`;
+        els.handleEnd.style.left = `${ePct}%`;
+        els.scrubberPlayhead.style.left = `${cPct}%`;
+
+        if (document.activeElement !== els.startInput) els.startInput.value = fmt(state.startSec);
+        if (document.activeElement !== els.endInput) els.endInput.value = fmt(state.endSec);
+        els.curTimeText.textContent = fmt(state.currentSec);
+        const clipOn = state.mode === "local" || els.clipEnabledToggle.checked;
+        els.clipLenPill.textContent = clipOn ? `Kesit: ${fmt(state.endSec - state.startSec)}` : `Tam Süre: ${fmt(dur)}`;
+        els.clipControlsBody.classList.toggle("dimmed", !clipOn);
+        els.ticks.innerHTML = [0, 0.25, 0.5, 0.75, 1].map((r) => `<span>${fmt(dur * r)}</span>`).join("");
+        updateActionLabel();
+      }
+
+      function seek(sec) {
+        state.currentSec = clamp(sec, 0, state.duration);
+        if (state.usingHtmlVideo && els.mainVideo.src) {
+          els.mainVideo.currentTime = state.currentSec;
+        } else if (state.ytPlayer && state.ytReady && typeof state.ytPlayer.seekTo === "function") {
+          state.ytPlayer.seekTo(state.currentSec, true);
+        }
+        updateUI();
+      }
+
+      function getNowSec() {
+        if (state.usingHtmlVideo && els.mainVideo.src) return Math.floor(els.mainVideo.currentTime || 0);
+        if (state.ytPlayer && state.ytReady && typeof state.ytPlayer.getCurrentTime === "function") {
+          return Math.floor(state.ytPlayer.getCurrentTime() || 0);
+        }
+        return Math.floor(state.currentSec);
+      }
+
+      function setLooping(active) {
+        state.isLooping = active;
+        els.previewLabel.textContent = active ? "Durdur" : "Kesiti Önizle";
+        els.previewBtn.classList.toggle("btn-primary", active);
+        if (active) {
+          seek(state.startSec);
+          if (state.usingHtmlVideo && els.mainVideo.src) els.mainVideo.play().catch(() => {});
+          else if (state.ytPlayer && state.ytReady) state.ytPlayer.playVideo();
+        } else {
+          if (state.usingHtmlVideo && els.mainVideo.src) els.mainVideo.pause();
+          else if (state.ytPlayer && state.ytReady) state.ytPlayer.pauseVideo();
+        }
+      }
+
+      // Theme
+      const savedTheme = localStorage.getItem("kesit_studio_theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+      els.themeBtn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("kesit_studio_theme", next);
+      });
+
+      // Open output folder
+      async function openFolder(jobId = "") {
+        await fetch("/api/open-folder", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ job_id: jobId })
+        }).catch(() => {});
+      }
+      els.openOutFolderBtn.addEventListener("click", () => openFolder(""));
+      els.revealFileBtn.addEventListener("click", () => openFolder(state.lastJobId));
+
+      // Mode switch (Online vs Local)
+      function switchMode(mode) {
+        setLooping(false);
+        showError("");
+        els.successBanner.classList.remove("visible");
+        state.mode = mode;
+        const isOnline = mode === "online";
+        els.modeOnlineBtn.classList.toggle("active", isOnline);
+        els.modeLocalBtn.classList.toggle("active", !isOnline);
+        els.onlineSourceBox.style.display = isOnline ? "block" : "none";
+        els.localSourceBox.classList.toggle("visible", !isOnline);
+        els.clipToggleWrap.style.display = isOnline ? "inline-flex" : "none";
+        els.altPlayerBtn.classList.remove("visible");
+
+        if (isOnline) {
+          els.stageEmptyText.textContent = "Yukarıya herhangi bir siteden video linki yapıştır; videoyu izleyerek kırp ve doğrudan MP4 veya en yüksek kalite müzik olarak indir.";
+          if (state.onlineUrl) {
+            els.stageEmpty.style.display = "none";
+            if (state.usingHtmlVideo) els.mainVideo.classList.add("visible");
+            else if (state.ytReady) els.ytPlayerMount.classList.add("visible");
+          } else {
+            els.mainVideo.pause();
+            els.mainVideo.classList.remove("visible");
+            els.stageEmpty.style.display = "flex";
+          }
+        } else {
+          els.stageEmptyText.textContent = "Bilgisayarından bir video seç veya sürükle-bırak; başlangıç ve bitişi işaretleyip anında kırp.";
+          if (state.ytPlayer && state.ytReady) {
+            try { state.ytPlayer.pauseVideo(); } catch (_) {}
+          }
+          els.ytPlayerMount.classList.remove("visible");
+          if (state.localToken) {
+            state.usingHtmlVideo = true;
+            els.stageEmpty.style.display = "none";
+            els.mainVideo.src = `/api/local/stream?token=${encodeURIComponent(state.localToken)}`;
+            els.mainVideo.classList.add("visible");
+          } else {
+            els.mainVideo.pause();
+            els.mainVideo.classList.remove("visible");
+            els.stageEmpty.style.display = "flex";
+          }
+        }
+        updateUI();
+      }
+      els.modeOnlineBtn.addEventListener("click", () => switchMode("online"));
+      els.modeLocalBtn.addEventListener("click", () => switchMode("local"));
+
+      // Stream player (for Instagram, TikTok, X, embed-blocked YouTube, etc.)
+      function playOnlineStream(url, toastMsg) {
+        setLooping(false);
+        state.usingHtmlVideo = true;
+        state.ytReady = false;
+        if (state.ytPlayer && typeof state.ytPlayer.destroy === "function") {
+          try { state.ytPlayer.destroy(); } catch (_) {}
+          state.ytPlayer = null;
+        }
+        els.ytPlayerMount.innerHTML = "";
+        els.ytPlayerMount.classList.remove("visible");
+        els.stageEmpty.style.display = "none";
+        setLoading(true, "Video akışı yükleniyor...");
+
+        const browser = els.browserCookieSelect.value;
+        els.mainVideo.src = `/api/stream?url=${encodeURIComponent(url)}&browser=${encodeURIComponent(browser)}`;
+        els.mainVideo.classList.add("visible");
+        els.altPlayerBtn.classList.toggle("visible", Boolean(state.youtubeId));
+        els.altPlayerBtn.textContent = "YouTube oynatıcısına dön";
+
+        els.mainVideo.onloadedmetadata = () => {
+          setLoading(false);
+          const dur = Math.floor(els.mainVideo.duration || 0);
+          if (dur > 0) {
+            state.duration = dur;
+            if (state.endSec > dur) state.endSec = dur;
+            updateUI();
+          }
+        };
+        els.mainVideo.oncanplay = () => setLoading(false);
+        els.mainVideo.onerror = () => {
+          setLoading(false);
+          showToast("Önizleme akışı açılamadı — süre girerek yine de indirebilirsin");
+        };
+        if (toastMsg) showToast(toastMsg);
+      }
+
+      function mountYoutubePlayer(videoId) {
+        state.usingHtmlVideo = false;
+        els.mainVideo.pause();
+        els.mainVideo.removeAttribute("src");
+        els.mainVideo.classList.remove("visible");
+        els.stageEmpty.style.display = "none";
+        els.ytPlayerMount.classList.add("visible");
+        els.altPlayerBtn.textContent = "Açılmazsa doğrudan akışa geç";
+        els.altPlayerBtn.classList.add("visible");
+
+        const initPlayer = () => {
+          if (state.ytPlayer && typeof state.ytPlayer.destroy === "function") {
+            try { state.ytPlayer.destroy(); } catch (_) {}
+          }
+          const params = new URLSearchParams({
+            enablejsapi: "1",
+            rel: "0",
+            modestbranding: "1",
+            playsinline: "1",
+            origin: window.location.origin
+          });
+          els.ytPlayerMount.innerHTML = "";
+          const iframe = document.createElement("iframe");
+          iframe.id = "ytFrame";
+          iframe.style.width = "100%";
+          iframe.style.height = "100%";
+          iframe.style.border = "0";
+          iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+          iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+          iframe.setAttribute("allowfullscreen", "");
+          iframe.src = `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+          els.ytPlayerMount.appendChild(iframe);
+
+          state.ytReady = false;
+          state.ytPlayer = new window.YT.Player("ytFrame", {
+            events: {
+              onReady: (e) => {
+                state.ytReady = true;
+                const d = Math.floor(e.target.getDuration() || 0);
+                if (d > 0) {
+                  state.duration = d;
+                  if (state.endSec > d) state.endSec = d;
+                  updateUI();
+                }
+                const info = e.target.getVideoData ? e.target.getVideoData() : null;
+                if (info && info.title) els.videoTitle.textContent = info.title;
+              },
+              onStateChange: (e) => {
+                if (e.data === 1 || e.data === 2) {
+                  const d = Math.floor(e.target.getDuration() || 0);
+                  if (d > 0) state.duration = d;
+                  updateUI();
+                }
+              },
+              onError: () => {
+                // Embed disabled (e.g. LaLiga Error 150) -> seamless direct stream!
+                playOnlineStream(state.onlineUrl, "Gömülü oynatma kapalı — doğrudan akışa geçildi!");
+              }
+            }
+          });
+        };
+
+        if (window.YT && window.YT.Player) {
+          initPlayer();
+          return;
+        }
+        window.onYouTubeIframeAPIReady = initPlayer;
+        if (!state.ytApiLoaded) {
+          state.ytApiLoaded = true;
+          const s = document.createElement("script");
+          s.src = "https://www.youtube.com/iframe_api";
+          document.head.appendChild(s);
+        }
+      }
+
+      els.altPlayerBtn.addEventListener("click", () => {
+        if (!state.onlineUrl) return;
+        if (state.usingHtmlVideo && state.youtubeId) mountYoutubePlayer(state.youtubeId);
+        else playOnlineStream(state.onlineUrl);
+      });
+
+      async function loadOnlineVideo() {
+        let raw = els.urlInput.value.trim();
+        if (!raw) return showToast("Önce bir video linki yapıştır");
+        const ytId = extractYoutubeId(raw);
+        if (ytId && !/^https?:\/\//i.test(raw)) {
+          raw = `https://www.youtube.com/watch?v=${ytId}`;
+        } else if (!/^https?:\/\//i.test(raw)) {
+          raw = "https://" + raw;
+        }
+
+        showError("");
+        els.successBanner.classList.remove("visible");
+        setLooping(false);
+        state.onlineUrl = raw;
+        state.youtubeId = ytId;
+        state.startSec = 0;
+        state.endSec = 30;
+        state.currentSec = 0;
+        els.videoTitle.textContent = "Video bilgisi alınıyor...";
+        els.siteBadge.classList.remove("visible");
+
+        if (ytId) {
+          mountYoutubePlayer(ytId);
+        } else {
+          playOnlineStream(raw);
+        }
+
+        // Fetch metadata from yt-dlp
+        try {
+          const browser = els.browserCookieSelect.value;
+          const res = await fetch(`/api/info?url=${encodeURIComponent(raw)}&browser=${encodeURIComponent(browser)}`);
+          const info = await res.json();
+          if (res.ok && info) {
+            if (info.title) els.videoTitle.textContent = info.title;
+            if (info.extractor) {
+              els.siteBadge.textContent = info.extractor;
+              els.siteBadge.classList.add("visible");
+            }
+            if (info.duration > 0) {
+              state.duration = info.duration;
+              state.endSec = Math.min(info.duration, Math.max(10, info.duration < 60 ? info.duration : 30));
+              updateUI();
+            }
+          } else if (info && info.error) {
+            showError(info.error);
+          }
+        } catch (_) {}
+      }
+
+      els.loadBtn.addEventListener("click", loadOnlineVideo);
+      els.urlInput.addEventListener("keydown", (e) => { if (e.key === "Enter") loadOnlineVideo(); });
+      els.pasteBtn.addEventListener("click", async () => {
+        try {
+          const txt = await navigator.clipboard.readText();
+          if (txt) {
+            els.urlInput.value = txt.trim();
+            loadOnlineVideo();
+          }
+        } catch (_) {
+          els.urlInput.focus();
+          showToast("Ctrl+V ile yapıştır");
+        }
+      });
+
+      // Local Video Loading (Native Windows Picker + Drag & Drop Upload)
+      function applyLocalMeta(meta) {
+        state.localToken = meta.token;
+        state.localName = meta.name;
+        state.usingHtmlVideo = true;
+        els.localFileLabel.textContent = `${meta.name} (${(meta.size / (1024 * 1024)).toFixed(1)} MB)`;
+        els.videoTitle.textContent = meta.name;
+        els.siteBadge.textContent = "Yerel Dosya";
+        els.siteBadge.classList.add("visible");
+        els.stageEmpty.style.display = "none";
+        els.ytPlayerMount.classList.remove("visible");
+
+        els.mainVideo.src = `/api/local/stream?token=${encodeURIComponent(meta.token)}`;
+        els.mainVideo.classList.add("visible");
+        els.mainVideo.onloadedmetadata = () => {
+          const d = Math.floor(els.mainVideo.duration || meta.duration || 60);
+          state.duration = Math.max(2, d);
+          state.startSec = 0;
+          state.endSec = Math.min(state.duration, 30);
+          state.currentSec = 0;
+          updateUI();
+        };
+        if (meta.duration > 0) {
+          state.duration = meta.duration;
+          state.startSec = 0;
+          state.endSec = Math.min(meta.duration, 30);
+          updateUI();
+        }
+        showToast("Yerel video yüklendi!");
+      }
+
+      els.nativePickBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (!state.isWindows) {
+          els.localFileInput.click();
+          return;
+        }
+        showError("");
+        try {
+          const res = await fetch("/api/local/pick", { method: "POST" });
+          const data = await res.json();
+          if (data.canceled) return;
+          if (!res.ok) throw new Error(data.error || "Dosya seçilemedi.");
+          applyLocalMeta(data);
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+
+      els.browserPickBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        els.localFileInput.click();
+      });
+
+      els.localSourceBox.addEventListener("click", () => {
+        if (state.isWindows) els.nativePickBtn.click();
+        else els.localFileInput.click();
+      });
+
+      async function uploadLocalFile(file) {
+        if (!file) return;
+        showError("");
+        setLoading(true, `Yükleniyor: ${file.name}...`);
+        try {
+          const res = await fetch("/api/local/upload", {
+            method: "POST",
+            headers: { "X-Filename": encodeURIComponent(file.name) },
+            body: file
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Dosya yüklenemedi.");
+          applyLocalMeta(data);
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      els.localFileInput.addEventListener("change", (e) => uploadLocalFile(e.target.files[0]));
+      els.localSourceBox.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        els.localSourceBox.classList.add("dragover");
+      });
+      els.localSourceBox.addEventListener("dragleave", () => els.localSourceBox.classList.remove("dragover"));
+      els.localSourceBox.addEventListener("drop", (e) => {
+        e.preventDefault();
+        els.localSourceBox.classList.remove("dragover");
+        if (e.dataTransfer.files[0]) uploadLocalFile(e.dataTransfer.files[0]);
+      });
+
+      // Scrubber drag
+      let drag = null;
+      function secAt(e) {
+        const rect = els.scrubberWrap.getBoundingClientRect();
+        const x = e.touches ? e.touches[0].clientX : e.clientX;
+        return Math.round(clamp((x - rect.left) / rect.width, 0, 1) * state.duration);
+      }
+      els.handleStart.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        drag = "start";
+        els.handleStart.classList.add("dragging");
+        els.handleStart.setPointerCapture(e.pointerId);
+      });
+      els.handleEnd.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        drag = "end";
+        els.handleEnd.classList.add("dragging");
+        els.handleEnd.setPointerCapture(e.pointerId);
+      });
+      els.scrubberWrap.addEventListener("pointerdown", (e) => {
+        if (e.target === els.handleStart || e.target === els.handleEnd) return;
+        seek(secAt(e));
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        const s = secAt(e);
+        if (drag === "start") {
+          state.startSec = clamp(s, 0, state.endSec - 1);
+          seek(state.startSec);
+        } else {
+          state.endSec = clamp(s, state.startSec + 1, state.duration);
+          updateUI();
+        }
+      });
+      window.addEventListener("pointerup", () => {
+        if (!drag) return;
+        els.handleStart.classList.remove("dragging");
+        els.handleEnd.classList.remove("dragging");
+        drag = null;
+      });
+
+      els.startInput.addEventListener("change", () => {
+        const v = parseTime(els.startInput.value);
+        if (v !== null) {
+          if (v >= state.duration) state.duration = v + 30;
+          state.startSec = v;
+          if (state.endSec <= state.startSec) state.endSec = Math.min(state.duration, state.startSec + 15);
+          seek(state.startSec);
+        }
+        updateUI();
+      });
+      els.endInput.addEventListener("change", () => {
+        const v = parseTime(els.endInput.value);
+        if (v !== null) {
+          if (v > state.duration) state.duration = v;
+          state.endSec = Math.max(state.startSec + 1, v);
+        }
+        updateUI();
+      });
+      document.querySelectorAll(".nudge-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const d = Number(b.dataset.d);
+          if (b.dataset.t === "start") {
+            state.startSec = clamp(state.startSec + d, 0, state.endSec - 1);
+            seek(state.startSec);
+          } else {
+            state.endSec = clamp(state.endSec + d, state.startSec + 1, state.duration);
+            updateUI();
+          }
+        });
+      });
+
+      els.setStartBtn.addEventListener("click", () => {
+        const now = getNowSec();
+        state.startSec = clamp(now, 0, state.duration - 1);
+        if (state.endSec <= state.startSec) state.endSec = Math.min(state.duration, state.startSec + 15);
+        updateUI();
+        showToast(`Başlangıç: ${fmt(state.startSec)}`);
+      });
+      els.setEndBtn.addEventListener("click", () => {
+        const now = getNowSec();
+        if (now <= state.startSec) return showToast("Bitiş, başlangıçtan büyük olmalı");
+        if (now > state.duration) state.duration = now;
+        state.endSec = now;
+        updateUI();
+        showToast(`Bitiş: ${fmt(state.endSec)}`);
+      });
+
+      els.clipEnabledToggle.addEventListener("change", updateUI);
+      els.formatSelect.addEventListener("change", updateUI);
+
+      els.previewBtn.addEventListener("click", () => {
+        if (state.mode === "online" && !state.onlineUrl) return showToast("Önce bir video linki yükle");
+        if (state.mode === "local" && !state.localToken) return showToast("Önce bir yerel video seç");
+        if (!state.ytReady && !state.usingHtmlVideo) return showToast("Oynatıcı hazır değil");
+        setLooping(!state.isLooping);
+      });
+
+      // Run Download / Cut Job with Live Progress
+      async function pollJob(jobId) {
+        while (true) {
+          const res = await fetch(`/api/job/${jobId}`);
+          const job = await res.json();
+          const pct = Math.round(Number(job.progress) || 0);
+          els.progressFill.style.width = `${pct}%`;
+          els.progressPct.textContent = `${pct}%`;
+          els.progressText.textContent = job.message || "İşleniyor...";
+
+          if (job.status === "done") {
+            const mb = ((job.output_size || 0) / (1024 * 1024)).toFixed(2);
+            showSuccess(`Kaydedildi: ${job.output_name} (${mb} MB) → İndirilenler\\Kesit`, jobId);
+            showToast("Tamamlandı!");
+            return;
+          }
+          if (job.status === "error") {
+            throw new Error(job.message || "İşlem başarısız oldu.");
+          }
+          await new Promise((r) => setTimeout(r, 400));
+        }
+      }
+
+      els.downloadBtn.addEventListener("click", async () => {
+        showError("");
+        els.successBanner.classList.remove("visible");
+
+        if (state.mode === "online" && !state.onlineUrl) return showToast("Önce bir video linki yükle");
+        if (state.mode === "local" && !state.localToken) return showToast("Önce bir yerel video seç");
+
+        els.downloadBtn.disabled = true;
+        els.progressBox.classList.add("visible");
+        els.progressFill.style.width = "4%";
+        els.progressPct.textContent = "4%";
+        els.progressText.textContent = "Başlatılıyor...";
+
+        try {
+          const endpoint = state.mode === "online" ? "/api/download" : "/api/local/clip";
+          const payload = state.mode === "online"
+            ? {
+                url: state.onlineUrl,
+                format: els.formatSelect.value,
+                quality: els.qualitySelect.value,
+                clip: els.clipEnabledToggle.checked,
+                start: fmtFull(state.startSec),
+                end: fmtFull(state.endSec),
+                precise: els.preciseToggle.checked,
+                filename: els.filenameInput.value.trim(),
+                browser: els.browserCookieSelect.value
+              }
+            : {
+                token: state.localToken,
+                format: els.formatSelect.value,
+                start: fmtFull(state.startSec),
+                end: fmtFull(state.endSec),
+                precise: els.preciseToggle.checked,
+                filename: els.filenameInput.value.trim()
+              };
+
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Başlatılamadı.");
+
+          await pollJob(data.job_id);
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          els.downloadBtn.disabled = false;
+          setTimeout(() => els.progressBox.classList.remove("visible"), 900);
+        }
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener("keydown", (e) => {
+        const tag = (e.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          if (state.usingHtmlVideo && els.mainVideo.src) {
+            if (els.mainVideo.paused) els.mainVideo.play();
+            else els.mainVideo.pause();
+          } else if (state.ytPlayer && state.ytReady) {
+            if (state.ytPlayer.getPlayerState() === 1) state.ytPlayer.pauseVideo();
+            else state.ytPlayer.playVideo();
+          }
+        } else if (e.key === "i" || e.key === "I") els.setStartBtn.click();
+        else if (e.key === "o" || e.key === "O") els.setEndBtn.click();
+        else if (e.key === "l" || e.key === "L") els.previewBtn.click();
+      });
+
+      // Playhead polling
+      setInterval(() => {
+        if (drag) return;
+        if (state.usingHtmlVideo && els.mainVideo.src && !els.mainVideo.paused) {
+          const cur = els.mainVideo.currentTime || 0;
+          state.currentSec = cur;
+          if (state.isLooping && cur >= state.endSec) els.mainVideo.currentTime = state.startSec;
+          updateUI();
+        } else if (!state.usingHtmlVideo && state.ytPlayer && state.ytReady && typeof state.ytPlayer.getCurrentTime === "function") {
+          const cur = state.ytPlayer.getCurrentTime() || 0;
+          const d = state.ytPlayer.getDuration ? state.ytPlayer.getDuration() : 0;
+          if (d > 0 && Math.abs(d - state.duration) > 1) {
+            state.duration = Math.floor(d);
+            if (state.endSec > state.duration) state.endSec = state.duration;
+          }
+          state.currentSec = cur;
+          if (state.isLooping && cur >= state.endSec) state.ytPlayer.seekTo(state.startSec, true);
+          updateUI();
+        }
+      }, 250);
+
+      // Health check
+      fetch("/api/health").then((r) => r.json()).then((d) => {
+        state.isWindows = d.platform === "win32";
+        if (!state.isWindows) els.nativePickBtn.style.display = "none";
+        if (!d.yt_dlp || !d.ffmpeg) {
+          showError(`Eksik araç algılandı (yt-dlp: ${d.yt_dlp ? "tamam" : "yok"}, ffmpeg: ${d.ffmpeg ? "tamam" : "yok"}). Lütfen Baslat.bat ile kurulumu çalıştırın.`);
+        }
+      }).catch(() => {});
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
