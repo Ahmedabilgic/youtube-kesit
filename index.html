@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e53935'/%3E%3Cpolygon points='12,9 24,16 12,23' fill='%23fff'/%3E%3C/svg%3E" />
   <title>YouTube Kesit Stüdyosu — Video Kesme ve İndirme Aracı</title>
   <meta name="description" content="YouTube videolarından istediğiniz saniye aralığını görsel olarak seçip kesit halinde indirmenizi sağlayan tek dosyalık HTML aracı." />
   <style>
@@ -1366,10 +1367,13 @@
                 YouTube önizleme oynatıcısı bu ortamda kısıtlanmış olabilir; yine de saniye aralığını aşağıdan seçip kesiti sorunsuz indirebilirsin.
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button id="downloadLauncherBatBtn" class="btn btn-sm" type="button" style="display:none;background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);">
-                  Başlatıcı İndir (.bat)
+                <button id="playViaBridgeBtn" class="btn btn-sm btn-primary" type="button" style="display:none;">
+                  Köprüden Oynat
                 </button>
-                <a id="openOnYoutubeLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="text-decoration:none;">
+                <button id="downloadOneClickFallbackBtn" class="btn btn-sm" type="button" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);">
+                  Tek Tık Başlatıcı (.bat)
+                </button>
+                <a id="openOnYoutubeLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;background:rgba(0,0,0,0.45);color:#fff;border-color:rgba(255,255,255,0.22);">
                   YouTube'da Aç
                 </a>
               </div>
@@ -1526,12 +1530,61 @@
           <!-- YouTube Export Modes -->
           <div id="ytExportModes">
             <div class="mode-tabs" role="tablist">
-              <button id="tabScriptBtn" class="mode-tab active" type="button">Hızlı Script / Komut</button>
-              <button id="tabDirectBtn" class="mode-tab" type="button">Direkt İndir (Köprü)</button>
+              <button id="tabDirectBtn" class="mode-tab active" type="button">Direkt MP4 İndir</button>
+              <button id="tabScriptBtn" class="mode-tab" type="button">Script / Komut</button>
             </div>
 
-            <!-- Tab 1: One-click Script & Command -->
-            <div id="paneScript" class="tab-pane active">
+            <!-- Tab 1: Direct Browser Download via Tiny Local Python Bridge -->
+            <div id="paneDirect" class="tab-pane active">
+              <div id="bridgeStatusBox" class="notice info" style="margin-bottom:12px;">
+                <strong>Doğrudan MP4 İndir + Engelli Videoları Oynat:</strong> Aşağıdaki <code>YouTube_Kesit_Baslat.bat</code> dosyasını indirip çift tıkladığında köprü başlar; kesitler doğrudan <strong>.mp4 / .mp3</strong> olarak iner ve YouTube'un gömülü oynatmayı kapattığı videolar (LaLiga vb.) bile sayfa içinde açılır.
+              </div>
+
+              <button id="directDownloadBtn" class="btn btn-primary action-full" type="button" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span id="directDownloadLabel">Kesiti MP4 Olarak İndir</span>
+              </button>
+
+              <div id="directProgressWrap" class="progress-wrap">
+                <div class="progress-track">
+                  <div id="directProgressFill" class="progress-fill indeterminate"></div>
+                </div>
+                <div class="progress-label">
+                  <span id="directProgressText">Kesit hazırlanıyor...</span>
+                </div>
+              </div>
+
+              <button id="downloadOneClickBatBtn" class="btn action-full" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Windows Tek Tık Başlatıcı İndir (.bat)
+              </button>
+
+              <div class="action-stack">
+                <button id="downloadServerPyBtn" class="btn btn-sm" type="button">Sadece kesit_sunucu.py</button>
+                <button id="checkBridgeBtn" class="btn btn-sm" type="button">Bağlantıyı Kontrol Et</button>
+              </div>
+
+              <div class="notice" style="margin-top:4px;">
+                <strong>1 kerelik kullanım:</strong><br />
+                1. <strong>Windows Tek Tık Başlatıcı (.bat)</strong> dosyasını indir ve çift tıkla.<br />
+                2. Eksikse <code>Python</code>, <code>yt-dlp</code> ve <code>FFmpeg</code> otomatik kurulur.<br />
+                3. Üstteki gösterge <strong>Köprü Bağlı</strong> (yeşil) olunca buradan direkt <strong>MP4</strong> indirip tüm videoları izleyebilirsin.
+              </div>
+            </div>
+
+            <!-- Tab 2: One-click Script & Command -->
+            <div id="paneScript" class="tab-pane">
+              <div class="notice" style="margin-bottom:10px;">
+                Bu sekme videonun kendisini değil, <strong>çift tıkladığında MP4'ü indiren script dosyasını</strong> üretir. Doğrudan tarayıcıdan MP4 indirmek için <strong>Direkt MP4 İndir</strong> sekmesini kullan.
+              </div>
               <div class="action-stack">
                 <button id="downloadBatBtn" class="btn btn-primary" type="button">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1539,7 +1592,7 @@
                     <polyline points="7 10 12 15 17 10"></polyline>
                     <line x1="12" y1="15" x2="12" y2="3"></line>
                   </svg>
-                  Windows (.bat)
+                  Script İndir (.bat)
                 </button>
                 <button id="downloadShBtn" class="btn" type="button">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1547,7 +1600,7 @@
                     <polyline points="7 10 12 15 17 10"></polyline>
                     <line x1="12" y1="15" x2="12" y2="3"></line>
                   </svg>
-                  Mac / Linux (.sh)
+                  Script İndir (.sh)
                 </button>
               </div>
 
@@ -1564,55 +1617,15 @@
 
               <details class="setup-guide">
                 <summary>
-                  <span>İlk kez kullanıyorsan: 1 dakikalık kurulum</span>
+                  <span>Manuel kurulum (yt-dlp + FFmpeg)</span>
                   <span style="color:var(--text-muted);font-size:11px;">Aç / Kapat</span>
                 </summary>
-                <p style="margin:0 0 8px 0;">
-                  Tarayıcı güvenlik kuralları (CORS) gereği saf HTML dosyaları YouTube akışlarını doğrudan indiremez. İndirdiğin <code>.bat</code> / <code>.sh</code> dosyası ücretsiz ve açık kaynak <strong>yt-dlp</strong> + <strong>FFmpeg</strong> ile videonun <em>sadece seçtiğin kesitini</em> indirir.
-                </p>
                 <p style="margin:0 0 6px 0;"><strong>Windows (PowerShell):</strong></p>
                 <div style="margin-bottom:8px;"><span class="inline-code">winget install yt-dlp.yt-dlp Gyan.FFmpeg</span></div>
                 <p style="margin:0 0 6px 0;"><strong>macOS (Homebrew):</strong></p>
                 <div style="margin-bottom:8px;"><span class="inline-code">brew install yt-dlp ffmpeg</span></div>
-                <p style="margin:0;">Kurulumdan sonra indirdiğin <strong>.bat</strong> dosyasına çift tıklaman yeterli — kesit anında aynı klasöre kaydedilir.</p>
+                <p style="margin:0;">Kurulumdan sonra inen <strong>.bat</strong> dosyasına çift tıkladığında kesit aynı klasöre <code>.mp4</code> olarak kaydedilir.</p>
               </details>
-            </div>
-
-            <!-- Tab 2: Direct Browser Download via Tiny Local Python Bridge -->
-            <div id="paneDirect" class="tab-pane">
-              <div id="bridgeStatusBox" class="notice info" style="margin-bottom:12px;">
-                <strong>Tarayıcıdan Direkt İndirme Modu:</strong> Aşağıdaki tek dosyalık Python köprüsünü indirip çalıştırdığında kesitler doğrudan tarayıcıdan indirilir.
-              </div>
-
-              <button id="directDownloadBtn" class="btn btn-primary action-full" type="button" disabled>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                Kesiti Tarayıcıdan Direkt İndir
-              </button>
-
-              <div id="directProgressWrap" class="progress-wrap">
-                <div class="progress-track">
-                  <div id="directProgressFill" class="progress-fill indeterminate"></div>
-                </div>
-                <div class="progress-label">
-                  <span id="directProgressText">Kesit hazırlanıyor...</span>
-                </div>
-              </div>
-
-              <div class="action-stack">
-                <button id="downloadServerPyBtn" class="btn btn-sm" type="button">kesit_sunucu.py İndir</button>
-                <button id="checkBridgeBtn" class="btn btn-sm" type="button">Bağlantıyı Kontrol Et</button>
-              </div>
-
-              <div class="notice" style="margin-top:4px;">
-                <strong>Nasıl başlatılır?</strong><br />
-                1. <code>kesit_sunucu.py</code> dosyasını bu HTML ile aynı klasöre indir.<br />
-                2. Terminalde <span class="inline-code">python kesit_sunucu.py</span> çalıştır.<br />
-                3. Tarayıcıda <span class="inline-code">http://localhost:8765</span> açılır (veya bu sayfada köprü otomatik yeşile döner).
-              </div>
             </div>
           </div>
 
@@ -1670,6 +1683,7 @@
         queue: [],
         bridgeOnline: false,
         bridgeHasTools: false,
+        usingBridgePlayer: false,
         localFile: null,
         localObjectUrl: null,
         isRecordingLocal: false,
@@ -1698,7 +1712,8 @@
         localVideo: $("localVideo"),
         thumbFallback: $("thumbFallback"),
         thumbFallbackNote: $("thumbFallbackNote"),
-        downloadLauncherBatBtn: $("downloadLauncherBatBtn"),
+        playViaBridgeBtn: $("playViaBridgeBtn"),
+        downloadOneClickFallbackBtn: $("downloadOneClickFallbackBtn"),
         openOnYoutubeLink: $("openOnYoutubeLink"),
         videoTitleDisplay: $("videoTitleDisplay"),
         totalDurationInput: $("totalDurationInput"),
@@ -1742,9 +1757,11 @@
         bridgeStatusText: $("bridgeStatusText"),
         bridgeStatusBox: $("bridgeStatusBox"),
         directDownloadBtn: $("directDownloadBtn"),
+        directDownloadLabel: $("directDownloadLabel"),
         directProgressWrap: $("directProgressWrap"),
         directProgressFill: $("directProgressFill"),
         directProgressText: $("directProgressText"),
+        downloadOneClickBatBtn: $("downloadOneClickBatBtn"),
         downloadServerPyBtn: $("downloadServerPyBtn"),
         checkBridgeBtn: $("checkBridgeBtn"),
         recordLocalClipBtn: $("recordLocalClipBtn"),
@@ -1950,12 +1967,16 @@
         return Math.round(ratio * state.duration);
       }
 
+      function isHtmlVideoActive() {
+        return (state.mode === "local" || state.usingBridgePlayer) && Boolean(els.localVideo.src);
+      }
+
       function seekActivePlayer(sec) {
         state.currentSec = clamp(sec, 0, state.duration);
-        if (state.mode === "youtube" && state.ytPlayer && state.ytReady && typeof state.ytPlayer.seekTo === "function") {
-          state.ytPlayer.seekTo(state.currentSec, true);
-        } else if (state.mode === "local" && els.localVideo.src) {
+        if (isHtmlVideoActive()) {
           els.localVideo.currentTime = state.currentSec;
+        } else if (state.mode === "youtube" && state.ytPlayer && state.ytReady && typeof state.ytPlayer.seekTo === "function") {
+          state.ytPlayer.seekTo(state.currentSec, true);
         }
         updateRangeUI();
       }
@@ -2046,11 +2067,11 @@
       });
 
       function getCurrentPlayerSec() {
+        if (isHtmlVideoActive()) {
+          return Math.floor(els.localVideo.currentTime || 0);
+        }
         if (state.mode === "youtube" && state.ytPlayer && state.ytReady && typeof state.ytPlayer.getCurrentTime === "function") {
           return Math.floor(state.ytPlayer.getCurrentTime() || 0);
-        }
-        if (state.mode === "local" && els.localVideo.src) {
-          return Math.floor(els.localVideo.currentTime || 0);
         }
         return state.currentSec;
       }
@@ -2084,23 +2105,23 @@
         els.previewLoopBtn.classList.toggle("btn-primary", active);
         if (active) {
           seekActivePlayer(state.startSec);
-          if (state.mode === "youtube" && state.ytPlayer && state.ytReady) {
+          if (isHtmlVideoActive()) {
+            els.localVideo.play().catch(() => {});
+          } else if (state.mode === "youtube" && state.ytPlayer && state.ytReady) {
             state.ytPlayer.playVideo();
-          } else if (state.mode === "local" && els.localVideo.src) {
-            els.localVideo.play();
           }
         } else {
-          if (state.mode === "youtube" && state.ytPlayer && state.ytReady) {
-            state.ytPlayer.pauseVideo();
-          } else if (state.mode === "local" && els.localVideo.src) {
+          if (isHtmlVideoActive()) {
             els.localVideo.pause();
+          } else if (state.mode === "youtube" && state.ytPlayer && state.ytReady) {
+            state.ytPlayer.pauseVideo();
           }
         }
       }
 
       els.previewLoopBtn.addEventListener("click", () => {
-        if (state.mode === "youtube" && !state.ytReady) {
-          showToast("Önizleme için YouTube oynatıcısı hazır olmalı");
+        if (state.mode === "youtube" && !state.ytReady && !state.usingBridgePlayer) {
+          showToast("Bu video gömülü oynatmaya kapalı — Direkt MP4 sekmesindeki Başlatıcı ile izleyebilirsin");
           return;
         }
         if (state.mode === "local" && !state.localFile) {
@@ -2115,7 +2136,19 @@
         if (state.pollTimer) clearInterval(state.pollTimer);
         state.pollTimer = setInterval(() => {
           if (dragTarget) return;
-          if (state.mode === "youtube" && state.ytPlayer && state.ytReady && typeof state.ytPlayer.getCurrentTime === "function") {
+          if (isHtmlVideoActive() && !els.localVideo.paused) {
+            const cur = els.localVideo.currentTime || 0;
+            const dur = Number.isFinite(els.localVideo.duration) ? els.localVideo.duration : 0;
+            if (dur > 0 && Math.abs(dur - state.duration) > 1) {
+              state.duration = Math.floor(dur);
+              if (state.endSec > state.duration) state.endSec = state.duration;
+            }
+            state.currentSec = cur;
+            if (state.isLooping && cur >= state.endSec) {
+              els.localVideo.currentTime = state.startSec;
+            }
+            updateRangeUI();
+          } else if (state.mode === "youtube" && !state.usingBridgePlayer && state.ytPlayer && state.ytReady && typeof state.ytPlayer.getCurrentTime === "function") {
             const cur = state.ytPlayer.getCurrentTime() || 0;
             const dur = state.ytPlayer.getDuration ? state.ytPlayer.getDuration() : 0;
             if (dur > 0 && Math.abs(dur - state.duration) > 1) {
@@ -2125,13 +2158,6 @@
             state.currentSec = cur;
             if (state.isLooping && cur >= state.endSec) {
               state.ytPlayer.seekTo(state.startSec, true);
-            }
-            updateRangeUI();
-          } else if (state.mode === "local" && els.localVideo.src && !els.localVideo.paused) {
-            const cur = els.localVideo.currentTime || 0;
-            state.currentSec = cur;
-            if (state.isLooping && cur >= state.endSec) {
-              els.localVideo.currentTime = state.startSec;
             }
             updateRangeUI();
           }
@@ -2192,54 +2218,58 @@
       function showThumbFallback(videoId, note) {
         els.stagePlaceholder.style.display = "none";
         els.ytPlayerMount.classList.remove("visible");
+        els.localVideo.pause();
+        els.localVideo.classList.remove("visible");
+        state.usingBridgePlayer = false;
         els.thumbFallback.style.backgroundImage = `url("https://i.ytimg.com/vi/${videoId}/hqdefault.jpg")`;
         els.thumbFallbackNote.textContent = note;
         els.openOnYoutubeLink.href = `https://www.youtube.com/watch?v=${videoId}`;
-        els.downloadLauncherBatBtn.style.display = window.location.protocol === "file:" ? "inline-flex" : "none";
+        els.playViaBridgeBtn.style.display = state.bridgeOnline && state.bridgeHasTools ? "inline-flex" : "none";
+        els.downloadOneClickFallbackBtn.style.display = state.bridgeOnline ? "none" : "inline-flex";
         els.thumbFallback.classList.add("visible");
       }
 
-      els.downloadLauncherBatBtn.addEventListener("click", () => {
-        const bat = [
-          "@echo off",
-          "chcp 65001 >nul",
-          "setlocal",
-          'cd /d "%~dp0"',
-          "set PORT=8765",
-          'if exist "kesit_sunucu.py" (',
-          "  where python >nul 2>&1 && (python kesit_sunucu.py & exit /b 0)",
-          "  where py >nul 2>&1 && (py kesit_sunucu.py & exit /b 0)",
-          ")",
-          'set "HTML_FILE=youtube-kesit-indirici.html"',
-          'if not exist "%HTML_FILE%" for %%F in (*.html) do set "HTML_FILE=%%F" & goto :found_html',
-          ":found_html",
-          'if not exist "%HTML_FILE%" (',
-          "  echo [HATA] Bu klasorde .html dosyasi bulunamadi!",
-          "  pause",
-          "  exit /b 1",
-          ")",
-          "where python >nul 2>&1",
-          "if %errorlevel%==0 (",
-          '  start "" "http://127.0.0.1:%PORT%/%HTML_FILE%"',
-          "  python -m http.server %PORT% --bind 127.0.0.1",
-          "  exit /b 0",
-          ")",
-          "where py >nul 2>&1",
-          "if %errorlevel%==0 (",
-          '  start "" "http://127.0.0.1:%PORT%/%HTML_FILE%"',
-          "  py -m http.server %PORT% --bind 127.0.0.1",
-          "  exit /b 0",
-          ")",
-          "echo Python bulunamadi, Windows yerlesik PowerShell sunucusu baslatiliyor...",
-          'start "" "http://127.0.0.1:%PORT%/"',
-          'powershell -NoProfile -ExecutionPolicy Bypass -Command "$p=%PORT%; $b=[IO.File]::ReadAllBytes(\'%HTML_FILE%\'); $l=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,$p); $l.Start(); Write-Host (\'Acildi: http://127.0.0.1:\'+$p+\' (Kapatmak icin pencereyi kapatin)\'); while($true){ $c=$l.AcceptTcpClient(); try{ $s=$c.GetStream(); $buf=New-Object byte[] 2048; $null=$s.Read($buf,0,$buf.Length); $h=[Text.Encoding]::ASCII.GetBytes(\'HTTP/1.1 200 OK\'+\"`r`n\"+\'Content-Type: text/html; charset=utf-8\'+\"`r`n\"+\'Content-Length: \'+$b.Length+\"`r`n\"+\'Connection: close\'+\"`r`n`r`n\"); $s.Write($h,0,$h.Length); $s.Write($b,0,$b.Length); }catch{}finally{ $c.Close() } }"',
-          "pause"
-        ].join("\r\n");
-        downloadTextFile("baslat_kesit_studyosu.bat", bat, "application/x-bat;charset=utf-8");
-        showToast("baslat_kesit_studyosu.bat indirildi — HTML ile aynı klasöre koyup çift tıkla");
+      function loadYoutubeViaBridgePlayer(url) {
+        if (!state.bridgeOnline || !state.bridgeHasTools) {
+          showToast("Önce Direkt MP4 sekmesinden Başlatıcı'yı (.bat) çalıştır");
+          return;
+        }
+        state.usingBridgePlayer = true;
+        state.ytReady = false;
+        els.stagePlaceholder.style.display = "none";
+        els.thumbFallback.classList.remove("visible");
+        els.ytPlayerMount.classList.remove("visible");
+        els.localVideo.src = `${BRIDGE_URL}/api/stream?url=${encodeURIComponent(url)}`;
+        els.localVideo.classList.add("visible");
+        els.localVideo.onloadedmetadata = () => {
+          const dur = Math.floor(els.localVideo.duration || 0);
+          if (dur > 0) {
+            state.duration = dur;
+            if (state.endSec > dur) state.endSec = dur;
+            if (state.startSec > 0 && state.startSec < dur) {
+              els.localVideo.currentTime = state.startSec;
+            }
+            updateRangeUI();
+          }
+        };
+        els.localVideo.onerror = () => {
+          if (state.usingBridgePlayer && state.videoId) {
+            state.usingBridgePlayer = false;
+            showThumbFallback(state.videoId, "Köprü akışı yüklenemedi. Yine de başlangıç-bitiş saniyesini girip doğrudan MP4 indirebilirsin.");
+          }
+        };
+        showToast("Köprü oynatıcısı açıldı — videoyu doğrudan izleyebilirsin!");
+      }
+
+      els.playViaBridgeBtn.addEventListener("click", () => {
+        if (state.videoUrl) loadYoutubeViaBridgePlayer(state.videoUrl);
       });
 
       function mountYoutubePlayer(videoId) {
+        state.usingBridgePlayer = false;
+        els.localVideo.pause();
+        els.localVideo.removeAttribute("src");
+        els.localVideo.classList.remove("visible");
         els.stagePlaceholder.style.display = "none";
         els.thumbFallback.classList.remove("visible");
         els.ytPlayerMount.classList.add("visible");
@@ -2308,14 +2338,20 @@
                   updateRangeUI();
                 }
               },
-              onError: () => {
+              onError: (e) => {
                 state.ytReady = false;
-                showThumbFallback(
-                  videoId,
-                  window.location.protocol === "file:"
-                    ? "YouTube, doğrudan bilgisayardan (file://) açılan dosyalarda oynatıcıyı güvenlik nedeniyle (Error 153) engeller. Videoyu doğrudan izlemek için 'Başlatıcı İndir (.bat)' ile açabilir veya sayfayı GitHub Pages üzerinden kullanabilirsin."
-                    : "Bu video gömülü oynatmaya izin vermiyor. Yine de başlangıç-bitiş saniyesini girip kesiti sorunsuz indirebilirsin."
-                );
+                const code = e && typeof e.data === "number" ? e.data : 0;
+                if (state.bridgeOnline && state.bridgeHasTools && state.videoUrl) {
+                  loadYoutubeViaBridgePlayer(state.videoUrl);
+                  return;
+                }
+                let msg = "Bu video gömülü oynatmaya izin vermiyor.";
+                if (code === 101 || code === 150) {
+                  msg = "Video sahibi (ör. LaLiga / spor / müzik kanalı) YouTube dışında gömülü oynatmayı kapatmış (Hata 150). 'Tek Tık Başlatıcı (.bat)' ile açtığında bu engelli videolar bile sayfa içinde oynar ve doğrudan MP4 iner.";
+                } else if (window.location.protocol === "file:") {
+                  msg = "YouTube, doğrudan bilgisayardan (file://) açılan dosyalarda oynatıcıyı (Error 153) engeller. 'Tek Tık Başlatıcı (.bat)' ile açarak videoyu doğrudan izleyebilirsin.";
+                }
+                showThumbFallback(videoId, msg);
               }
             }
           });
@@ -2335,15 +2371,14 @@
           const tag = document.createElement("script");
           tag.src = "https://www.youtube.com/iframe_api";
           tag.onerror = () => {
-            showThumbFallback(videoId, "YouTube oynatıcı API'si bu ortamda engellendi (çevrimdışı veya CSP). Süre aralığını girip kesit scriptini veya komutunu kullanabilirsin.");
+            showThumbFallback(videoId, "YouTube oynatıcı API'si bu ortamda yüklenemedi. Köprü açıksa 'Köprüden Oynat' ile izleyebilirsin.");
           };
           document.head.appendChild(tag);
 
-          // Safety timeout if CSP silently blocks script
           setTimeout(() => {
             if (!window.YT || !window.YT.Player) {
-              if (state.videoId === videoId && !state.ytReady) {
-                showThumbFallback(videoId, "YouTube önizleme oynatıcısı yüklenemedi. Yine de kesit saatlerini belirleyip indirme scriptini kullanabilirsin.");
+              if (state.videoId === videoId && !state.ytReady && !state.usingBridgePlayer) {
+                showThumbFallback(videoId, "YouTube önizleme oynatıcısı yüklenemedi. Tek Tık Başlatıcı ile videoyu doğrudan oynatabilir ve MP4 indirebilirsin.");
               }
             }
           }, 3500);
@@ -2440,25 +2475,32 @@
         els.localExportModes.style.display = isYt ? "none" : "block";
 
         if (isYt) {
-          els.localVideo.pause();
-          els.localVideo.classList.remove("visible");
+          if (!state.usingBridgePlayer) {
+            els.localVideo.pause();
+            els.localVideo.classList.remove("visible");
+          }
           if (state.videoId) {
             els.stagePlaceholder.style.display = "none";
-            if (state.ytReady) els.ytPlayerMount.classList.add("visible");
+            if (state.usingBridgePlayer) els.localVideo.classList.add("visible");
+            else if (state.ytReady) els.ytPlayerMount.classList.add("visible");
             else els.thumbFallback.classList.add("visible");
           } else {
             els.stagePlaceholder.style.display = "flex";
           }
         } else {
+          state.usingBridgePlayer = false;
           if (state.ytPlayer && state.ytReady && typeof state.ytPlayer.pauseVideo === "function") {
             state.ytPlayer.pauseVideo();
           }
           els.ytPlayerMount.classList.remove("visible");
           els.thumbFallback.classList.remove("visible");
-          if (state.localFile) {
+          if (state.localFile && state.localObjectUrl) {
+            els.localVideo.src = state.localObjectUrl;
             els.stagePlaceholder.style.display = "none";
             els.localVideo.classList.add("visible");
           } else {
+            els.localVideo.pause();
+            els.localVideo.classList.remove("visible");
             els.stagePlaceholder.style.display = "flex";
           }
         }
@@ -2509,9 +2551,11 @@
 
       // Format / Quality changes
       els.formatSelect.addEventListener("change", () => {
-        const isVideo = els.formatSelect.value === "mp4";
+        const fmt = els.formatSelect.value;
+        const isVideo = fmt === "mp4";
         els.qualityField.style.opacity = isVideo ? "1" : "0.45";
         els.qualitySelect.disabled = !isVideo;
+        els.directDownloadLabel.textContent = `Kesiti ${fmt.toUpperCase()} Olarak İndir`;
         renderCommands();
       });
       els.qualitySelect.addEventListener("change", renderCommands);
@@ -2852,13 +2896,21 @@
           els.bridgeStatusPill.classList.add("online");
           els.bridgeStatusText.textContent = "Köprü Bağlı";
           els.directDownloadBtn.disabled = !state.bridgeHasTools;
+          els.playViaBridgeBtn.style.display = state.bridgeHasTools ? "inline-flex" : "none";
+          els.downloadOneClickFallbackBtn.style.display = "none";
 
           if (state.bridgeHasTools) {
             els.bridgeStatusBox.className = "notice ok";
-            els.bridgeStatusBox.innerHTML = "<strong>Bağlı ve Hazır:</strong> Yerel Python köprüsü çalışıyor (<code>yt-dlp</code> + <code>ffmpeg</code> algılandı). Tek tıkla doğrudan indirebilirsin.";
+            els.bridgeStatusBox.innerHTML = "<strong>Bağlı ve Hazır:</strong> Yerel köprü çalışıyor (<code>yt-dlp</code> + <code>ffmpeg</code> hazır). Kesitler doğrudan <strong>MP4 / MP3</strong> olarak iner; gömülü oynatması kapalı videolar da sayfa içinde açılır.";
+            if (state.videoUrl) {
+              fetchBridgeVideoInfo(state.videoUrl);
+              if (els.thumbFallback.classList.contains("visible") && !state.usingBridgePlayer) {
+                loadYoutubeViaBridgePlayer(state.videoUrl);
+              }
+            }
           } else {
             els.bridgeStatusBox.className = "notice warn";
-            els.bridgeStatusBox.innerHTML = `<strong>Köprü bağlı ancak eksik araç var:</strong> yt-dlp (${data.yt_dlp ? "var" : "yok"}), ffmpeg (${data.ffmpeg ? "var" : "yok"}). Lütfen eksik olanı kur.`;
+            els.bridgeStatusBox.innerHTML = `<strong>Köprü bağlı ancak eksik araç var:</strong> yt-dlp (${data.yt_dlp ? "var" : "yok"}), ffmpeg (${data.ffmpeg ? "var" : "yok"}). Tek Tık Başlatıcı (.bat) eksik olanı otomatik kurabilir.`;
           }
           if (!silent) showToast("Yerel köprüye bağlanıldı!");
         } catch (_) {
@@ -2867,9 +2919,11 @@
           els.bridgeStatusPill.classList.remove("online");
           els.bridgeStatusText.textContent = "Köprü Kapalı";
           els.directDownloadBtn.disabled = true;
+          els.playViaBridgeBtn.style.display = "none";
+          els.downloadOneClickFallbackBtn.style.display = "inline-flex";
           els.bridgeStatusBox.className = "notice info";
-          els.bridgeStatusBox.innerHTML = "<strong>Tarayıcıdan Direkt İndirme Modu:</strong> Aşağıdaki tek dosyalık Python köprüsünü indirip çalıştırdığında kesitler doğrudan tarayıcıdan indirilir.";
-          if (!silent) showToast("Köprü bulunamadı (localhost:8765 çalışmıyor)");
+          els.bridgeStatusBox.innerHTML = "<strong>Doğrudan MP4 İndir + Engelli Videoları Oynat:</strong> Aşağıdaki <code>YouTube_Kesit_Baslat.bat</code> dosyasını indirip çift tıkladığında köprü başlar; kesitler doğrudan <strong>.mp4 / .mp3</strong> olarak iner ve YouTube'un gömülü oynatmayı kapattığı videolar (LaLiga vb.) bile sayfa içinde açılır.";
+          if (!silent) showToast("Köprü bulunamadı — önce YouTube_Kesit_Baslat.bat dosyasını çalıştır");
         }
       }
 
@@ -2877,7 +2931,7 @@
 
       els.directDownloadBtn.addEventListener("click", async () => {
         if (!state.videoUrl) return showToast("Önce bir YouTube bağlantısı girin");
-        if (!state.bridgeOnline) return showToast("Önce kesit_sunucu.py dosyasını başlatın");
+        if (!state.bridgeOnline) return showToast("Önce YouTube_Kesit_Baslat.bat dosyasını çalıştırın");
 
         const clips = getActiveClips();
         els.directDownloadBtn.disabled = true;
@@ -2924,7 +2978,7 @@
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1500);
           }
-          showToast(clips.length > 1 ? `${clips.length} kesit indirildi!` : "Kesit indirildi!");
+          showToast(clips.length > 1 ? `${clips.length} kesit indirildi!` : "Video indirildi!");
         } catch (err) {
           showToast("Hata: " + err.message);
         } finally {
@@ -2933,11 +2987,10 @@
         }
       });
 
-      // Download embedded Python bridge server
-      els.downloadServerPyBtn.addEventListener("click", () => {
-        const pyCode = [
+      function getBridgePyCode() {
+        return [
           "#!/usr/bin/env python3",
-          '"""YouTube Kesit Studyosu - Tek Dosyalik Yerel Indirme Koprusu',
+          '"""YouTube Kesit Studyosu - Yerel Indirme ve Oynatma Koprusu',
           "Kullanim: python kesit_sunucu.py",
           'Gereksinimler: Python 3 + yt-dlp + ffmpeg (ek pip paketi gerekmez)',
           '"""',
@@ -2948,14 +3001,20 @@
           "import shutil",
           "import subprocess",
           "import tempfile",
+          "import time",
+          "import urllib.error",
           "import urllib.parse",
+          "import urllib.request",
           "import webbrowser",
           "from pathlib import Path",
           "",
           "HOST = '127.0.0.1'",
           "PORT = 8765",
+          "LIVE_URL = 'https://ahmedabilgic.github.io/youtube-kesit/?bridge=1'",
           "BASE_DIR = Path(__file__).resolve().parent",
           "TIME_RE = re.compile(r'^\\d{1,2}:\\d{2}(:\\d{2})?(\\.\\d+)?$')",
+          "STREAM_CACHE = {}",
+          "UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'",
           "",
           "def is_valid_youtube_url(url: str) -> bool:",
           "    try:",
@@ -2967,12 +3026,30 @@
           "    except Exception:",
           "        return False",
           "",
+          "def resolve_stream_url(url: str) -> str:",
+          "    now = time.time()",
+          "    cached = STREAM_CACHE.get(url)",
+          "    if cached and (now - cached[1]) < 600:",
+          "        return cached[0]",
+          "    res = subprocess.run(",
+          "        ['yt-dlp', '-f', 'best[ext=mp4][height<=720][vcodec!=none][acodec!=none]/best[ext=mp4]/best', '-g', '--no-playlist', '--no-warnings', url],",
+          "        capture_output=True, text=True, timeout=30, check=True",
+          "    )",
+          "    lines = [l.strip() for l in res.stdout.splitlines() if l.strip()]",
+          "    if not lines:",
+          "        raise RuntimeError('Video akisi alinamadi')",
+          "    STREAM_CACHE[url] = (lines[0], now)",
+          "    return lines[0]",
+          "",
           "class Handler(http.server.BaseHTTPRequestHandler):",
+          "    def log_message(self, format, *args):",
+          "        pass",
+          "",
           "    def _cors(self):",
           "        self.send_header('Access-Control-Allow-Origin', '*')",
           "        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')",
-          "        self.send_header('Access-Control-Allow-Headers', 'Content-Type')",
-          "        self.send_header('Access-Control-Expose-Headers', 'Content-Disposition')",
+          "        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Range')",
+          "        self.send_header('Access-Control-Expose-Headers', 'Content-Disposition, Content-Range, Accept-Ranges, Content-Length')",
           "        self.send_header('Access-Control-Allow-Private-Network', 'true')",
           "",
           "    def _json(self, code: int, payload: dict):",
@@ -3002,7 +3079,9 @@
           "                    self.end_headers()",
           "                    self.wfile.write(data)",
           "                    return",
-          "            self._json(200, {'message': 'YouTube Kesit Koprusu calisiyor. HTML dosyasini bu klasore koyabilirsin.'})",
+          "            self.send_response(302)",
+          "            self.send_header('Location', LIVE_URL)",
+          "            self.end_headers()",
           "            return",
           "",
           "        if parsed.path == '/api/health':",
@@ -3032,6 +3111,44 @@
           "                })",
           "            except Exception as exc:",
           "                self._json(500, {'error': str(exc)})",
+          "            return",
+          "",
+          "        if parsed.path == '/api/stream':",
+          "            qs = urllib.parse.parse_qs(parsed.query)",
+          "            url = (qs.get('url') or [''])[0]",
+          "            if not is_valid_youtube_url(url):",
+          "                self._json(400, {'error': 'Gecersiz YouTube linki'})",
+          "                return",
+          "            try:",
+          "                media_url = resolve_stream_url(url)",
+          "                req_headers = {'User-Agent': UA}",
+          "                rng = self.headers.get('Range')",
+          "                if rng:",
+          "                    req_headers['Range'] = rng",
+          "                req = urllib.request.Request(media_url, headers=req_headers)",
+          "                with urllib.request.urlopen(req, timeout=30) as upstream:",
+          "                    self.send_response(upstream.status)",
+          "                    self._cors()",
+          "                    self.send_header('Content-Type', upstream.headers.get('Content-Type', 'video/mp4'))",
+          "                    self.send_header('Accept-Ranges', 'bytes')",
+          "                    for h in ('Content-Length', 'Content-Range'):",
+          "                        v = upstream.headers.get(h)",
+          "                        if v:",
+          "                            self.send_header(h, v)",
+          "                    self.end_headers()",
+          "                    while True:",
+          "                        chunk = upstream.read(65536)",
+          "                        if not chunk:",
+          "                            break",
+          "                        self.wfile.write(chunk)",
+          "            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):",
+          "                pass",
+          "            except Exception as exc:",
+          "                STREAM_CACHE.pop(url, None)",
+          "                try:",
+          "                    self._json(502, {'error': str(exc)})",
+          "                except Exception:",
+          "                    pass",
           "            return",
           "",
           "        self._json(404, {'error': 'Bulunamadi'})",
@@ -3115,11 +3232,16 @@
           "",
           "if __name__ == '__main__':",
           "    server = http.server.ThreadingHTTPServer((HOST, PORT), Handler)",
-          "    url = f'http://localhost:{PORT}'",
-          "    print(f'YouTube Kesit Koprusu calisiyor: {url}')",
-          "    print('Durdurmak icin Ctrl+C')",
+          "    local_html = any((BASE_DIR / name).is_file() for name in ('youtube-kesit-indirici.html', 'index.html'))",
+          "    open_url = f'http://localhost:{PORT}' if local_html else LIVE_URL",
+          "    print('==================================================')",
+          "    print(f'  YouTube Kesit Koprusu Hazir: http://localhost:{PORT}')",
+          "    print(f'  Tarayici aciliyor: {open_url}')",
+          "    print('  Bu pencere acik kaldigi surece direkt MP4 indirebilirsin.')",
+          "    print('  Kapatmak icin Ctrl+C veya pencereyi kapat.')",
+          "    print('==================================================')",
           "    try:",
-          "        webbrowser.open(url)",
+          "        webbrowser.open(open_url)",
           "    except Exception:",
           "        pass",
           "    try:",
@@ -3128,8 +3250,81 @@
           "        print('\\nKapatildi.')",
           ""
         ].join("\n");
+      }
 
-        downloadTextFile("kesit_sunucu.py", pyCode, "text/x-python;charset=utf-8");
+      function downloadOneClickBat() {
+        const pyCode = getBridgePyCode();
+        const bytes = new TextEncoder().encode(pyCode);
+        let binary = "";
+        bytes.forEach((b) => { binary += String.fromCharCode(b); });
+        const b64 = btoa(binary).replace(/.{1,76}/g, "$&\r\n").trim();
+
+        const bat = [
+          "@echo off",
+          "chcp 65001 >nul",
+          "setlocal EnableExtensions",
+          'cd /d "%~dp0"',
+          "echo ========================================================",
+          "echo   YouTube Kesit Studyosu - Tek Tik Baslatici",
+          "echo ========================================================",
+          "echo.",
+          "",
+          "set NEED_REFRESH=0",
+          "where python >nul 2>&1 || where py >nul 2>&1",
+          "if errorlevel 1 (",
+          "  echo [1/3] Python kuruluyor...",
+          "  winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements",
+          "  set NEED_REFRESH=1",
+          ")",
+          "where yt-dlp >nul 2>&1",
+          "if errorlevel 1 (",
+          "  echo [2/3] yt-dlp kuruluyor...",
+          "  winget install -e --id yt-dlp.yt-dlp --accept-package-agreements --accept-source-agreements",
+          "  set NEED_REFRESH=1",
+          ")",
+          "where ffmpeg >nul 2>&1",
+          "if errorlevel 1 (",
+          "  echo [3/3] FFmpeg kuruluyor...",
+          "  winget install -e --id Gyan.FFmpeg --accept-package-agreements --accept-source-agreements",
+          "  set NEED_REFRESH=1",
+          ")",
+          "",
+          'if "%NEED_REFRESH%"=="1" (',
+          "  echo.",
+          "  echo [BILGI] Kurulum tamamlandi! PATH guncelleniyor...",
+          '  for /f "usebackq tokens=*" %%P in (`powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable(\'Path\',\'Machine\')+\';\'+[Environment]::GetEnvironmentVariable(\'Path\',\'User\')"`) do set "PATH=%%P"',
+          ")",
+          "",
+          'powershell -NoProfile -ExecutionPolicy Bypass -Command "$lines = Get-Content -LiteralPath \'%~f0\'; $idx = [Array]::IndexOf($lines, \'REM ===PY_BASE64===\'); $b64 = ($lines[($idx+1)..($lines.Length-1)] -join \'\'); [IO.File]::WriteAllBytes((Join-Path \'%~dp0\' \'kesit_sunucu.py\'), [Convert]::FromBase64String($b64))"',
+          "",
+          "where python >nul 2>&1",
+          "if %errorlevel%==0 (",
+          "  python kesit_sunucu.py",
+          "  pause",
+          "  exit /b 0",
+          ")",
+          "where py >nul 2>&1",
+          "if %errorlevel%==0 (",
+          "  py kesit_sunucu.py",
+          "  pause",
+          "  exit /b 0",
+          ")",
+          "echo [HATA] Python yeni kurulduysa bu pencereyi kapatip dosyaya bir kez daha cift tikla.",
+          "pause",
+          "exit /b 1",
+          "REM ===PY_BASE64===",
+          b64
+        ].join("\r\n");
+
+        downloadTextFile("YouTube_Kesit_Baslat.bat", bat, "application/x-bat;charset=utf-8");
+        showToast("YouTube_Kesit_Baslat.bat indirildi — çift tıkla, gerisini otomatik halleder!");
+      }
+
+      els.downloadOneClickBatBtn.addEventListener("click", downloadOneClickBat);
+      els.downloadOneClickFallbackBtn.addEventListener("click", downloadOneClickBat);
+
+      els.downloadServerPyBtn.addEventListener("click", () => {
+        downloadTextFile("kesit_sunucu.py", getBridgePyCode(), "text/x-python;charset=utf-8");
         showToast("kesit_sunucu.py indirildi — 'python kesit_sunucu.py' ile çalıştır");
       });
 
@@ -3140,13 +3335,13 @@
 
         if (e.code === "Space") {
           e.preventDefault();
-          if (state.mode === "youtube" && state.ytPlayer && state.ytReady) {
+          if (isHtmlVideoActive()) {
+            if (els.localVideo.paused) els.localVideo.play();
+            else els.localVideo.pause();
+          } else if (state.mode === "youtube" && state.ytPlayer && state.ytReady) {
             const st = state.ytPlayer.getPlayerState();
             if (st === 1) state.ytPlayer.pauseVideo();
             else state.ytPlayer.playVideo();
-          } else if (state.mode === "local" && els.localVideo.src) {
-            if (els.localVideo.paused) els.localVideo.play();
-            else els.localVideo.pause();
           }
         } else if (e.key === "i" || e.key === "I") {
           els.setStartNowBtn.click();
@@ -3161,10 +3356,10 @@
       initTheme();
       updateRangeUI();
       renderQueue();
-      if (window.location.protocol !== "https:") {
+      const initParams = new URLSearchParams(window.location.search);
+      if (window.location.protocol !== "https:" || initParams.get("bridge") === "1") {
         checkBridgeStatus(true);
       }
-      const initParams = new URLSearchParams(window.location.search);
       const initVideo = initParams.get("v") || initParams.get("url");
       if (initVideo) {
         els.ytUrlInput.value = initVideo;
