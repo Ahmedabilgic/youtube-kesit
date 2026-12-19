@@ -2,13 +2,91 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="refresh" content="0; url=https://youtube-kesit-1098840416977.europe-west2.run.app/" />
-  <title>YouTube Kesit — Yönlendiriliyor...</title>
-  <script>
-    window.location.replace("https://youtube-kesit-1098840416977.europe-west2.run.app/" + window.location.search);
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f97316'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='3'/%3E%3Ccircle cx='10.5' cy='21.5' r='3'/%3E%3Cline x1='23.5' y1='8.5' x2='12.8' y2='19.2'/%3E%3Cline x1='17.8' y1='17.8' x2='23.5' y2='23.5'/%3E%3Cline x1='12.8' y1='12.8' x2='15.8' y2='15.8'/%3E%3C/g%3E%3C/svg%3E" />
+  <title>Kesit Stüdyosu (Windows) — İndir</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0f1115;
+      color: #f3f4f8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: #171a21;
+      border: 1px solid #2c3240;
+      border-radius: 18px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .head { display: flex; align-items: center; gap: 12px; }
+    .icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: #f97316; color: #fff; display: grid; place-items: center; flex-shrink: 0;
+    }
+    h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .sub { margin: 2px 0 0; font-size: 13px; color: #9aa3b4; }
+    ul { margin: 0; padding-left: 18px; color: #cfd5e1; font-size: 14px; line-height: 1.7; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 48px; border-radius: 12px; background: #f97316; color: #fff;
+      font-weight: 700; font-size: 15px; text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: #fb923c; }
+    .steps {
+      background: #1f232c; border: 1px solid #2c3240; border-radius: 12px;
+      padding: 14px 16px; font-size: 13px; color: #b9c1d0; line-height: 1.65;
+    }
+    code {
+      background: #0f1115; padding: 2px 6px; border-radius: 5px;
+      font-family: ui-monospace, Consolas, monospace; color: #f3f4f8;
+    }
+  </style>
 </head>
-<body style="margin:0;background:#0f1115;color:#f3f4f8;font-family:sans-serif;display:grid;place-items:center;min-height:100vh;">
-  <p>Yönlendiriliyor... <a href="https://youtube-kesit-1098840416977.europe-west2.run.app/" style="color:#e53935;">Buraya tıkla</a></p>
+<body>
+  <main class="card">
+    <div class="head">
+      <div class="icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="3"></circle>
+          <circle cx="6" cy="18" r="3"></circle>
+          <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+          <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+          <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <div>
+        <h1>Kesit Stüdyosu (Windows)</h1>
+        <p class="sub">1000+ siteden video/müzik indir + yerel videolarını kırp</p>
+      </div>
+    </div>
+
+    <ul>
+      <li><strong>Her siteden video çek:</strong> YouTube, Instagram, TikTok, X, Twitch, Reddit, Vimeo, SoundCloud ve fazlası</li>
+      <li><strong>Tam video veya hassas kesit:</strong> MP4 (En Yüksek / 1080p / 720p) + Müzik (320 kbps MP3, FLAC, M4A, WAV)</li>
+      <li><strong>Yerel video kırpma:</strong> Bilgisayarındaki videoları FFmpeg ile anında kırp veya sesini çıkar</li>
+    </ul>
+
+    <a class="btn" href="./KesitStudio-Windows.zip" download>
+      KesitStudio-Windows.zip İndir (Windows)
+    </a>
+
+    <div class="steps">
+      <strong>Nasıl kullanılır?</strong><br />
+      1. Zip dosyasını bir klasöre çıkar.<br />
+      2. <code>Baslat.bat</code> dosyasına çift tıkla (eksikse Python, yt-dlp ve FFmpeg otomatik kurulur).<br />
+      3. Uygulama masaüstü penceresi olarak açılır; tüm dosyalar <code>İndirilenler\Kesit</code> klasörüne kaydedilir.
+    </div>
+  </main>
 </body>
 </html>
