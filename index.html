@@ -19,7 +19,7 @@
     }
     .card {
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
       background: #171a21;
       border: 1px solid #2c3240;
       border-radius: 18px;
@@ -30,12 +30,18 @@
     }
     .head { display: flex; align-items: center; gap: 12px; }
     .icon {
-      width: 44px; height: 44px; border-radius: 12px;
+      width: 46px; height: 46px; border-radius: 12px;
       background: #f97316; color: #fff; display: grid; place-items: center; flex-shrink: 0;
     }
-    h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    h1 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
     .sub { margin: 2px 0 0; font-size: 13px; color: #9aa3b4; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: rgba(249, 115, 22, 0.16); color: #fb923c;
+      font-size: 11.5px; font-weight: 700; margin-left: 6px; vertical-align: middle;
+    }
     ul { margin: 0; padding-left: 18px; color: #cfd5e1; font-size: 14px; line-height: 1.7; }
+    .actions { display: flex; flex-direction: column; gap: 10px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       height: 48px; border-radius: 12px; background: #f97316; color: #fff;
@@ -43,6 +49,11 @@
       transition: background 0.15s;
     }
     .btn:hover { background: #fb923c; }
+    .btn-sec {
+      height: 42px; background: #1f232c; border: 1px solid #2c3240; color: #d7dce6;
+      font-size: 13.5px; font-weight: 600;
+    }
+    .btn-sec:hover { background: #282d38; border-color: #3e4658; }
     .steps {
       background: #1f232c; border: 1px solid #2c3240; border-radius: 12px;
       padding: 14px 16px; font-size: 13px; color: #b9c1d0; line-height: 1.65;
@@ -57,7 +68,7 @@
   <main class="card">
     <div class="head">
       <div class="icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="6" cy="6" r="3"></circle>
           <circle cx="6" cy="18" r="3"></circle>
           <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
@@ -66,26 +77,31 @@
         </svg>
       </div>
       <div>
-        <h1>Kesit Stüdyosu (Windows)</h1>
-        <p class="sub">1000+ siteden video/müzik indir + yerel videolarını kırp</p>
+        <h1>Kesit Stüdyosu <span class="badge">v2.0 .EXE</span></h1>
+        <p class="sub">Tek dosya Windows uygulaması — .bat yok, Python yok, siyah pencere yok</p>
       </div>
     </div>
 
     <ul>
-      <li><strong>Her siteden video çek:</strong> YouTube, Instagram, TikTok, X, Twitch, Reddit, Vimeo, SoundCloud ve fazlası</li>
-      <li><strong>Tam video veya hassas kesit:</strong> MP4 (En Yüksek / 1080p / 720p) + Müzik (320 kbps MP3, FLAC, M4A, WAV)</li>
-      <li><strong>Yerel video kırpma:</strong> Bilgisayarındaki videoları FFmpeg ile anında kırp veya sesini çıkar</li>
+      <li><strong>Tam Playlist &amp; Albüm İndirme:</strong> YouTube ve YouTube Music albüm/playlist linklerini yapıştır, istediğin parçaları seç ve tek tıkla tamamını indir.</li>
+      <li><strong>1000+ Siteden Video &amp; Müzik:</strong> YouTube, Instagram, TikTok, X, Twitch, Reddit, Vimeo, SoundCloud — ister tamamını ister hassas saniye kesitini indir (MP4, 320 kbps MP3, FLAC, M4A, WAV).</li>
+      <li><strong>Yerel Video Kırpma:</strong> Bilgisayarındaki videoları FFmpeg ile anında kırp veya tam sesini çıkar.</li>
     </ul>
 
-    <a class="btn" href="./KesitStudio-Windows.zip" download>
-      KesitStudio-Windows.zip İndir (Windows)
-    </a>
+    <div class="actions">
+      <a class="btn" href="https://github.com/Ahmedabilgic/youtube-kesit/raw/main/KesitStudio.exe" download="KesitStudio.exe">
+        KesitStudio.exe İndir (Windows 64-bit)
+      </a>
+      <a class="btn btn-sec" href="https://github.com/Ahmedabilgic/youtube-kesit/raw/main/KesitStudio-Windows.zip" download="KesitStudio-Windows.zip">
+        Alternatif: KesitStudio-Windows.zip İndir
+      </a>
+    </div>
 
     <div class="steps">
       <strong>Nasıl kullanılır?</strong><br />
-      1. Zip dosyasını bir klasöre çıkar.<br />
-      2. <code>Baslat.bat</code> dosyasına çift tıkla (eksikse Python, yt-dlp ve FFmpeg otomatik kurulur).<br />
-      3. Uygulama masaüstü penceresi olarak açılır; tüm dosyalar <code>İndirilenler\Kesit</code> klasörüne kaydedilir.
+      1. <code>KesitStudio.exe</code> dosyasını indirip çift tıkla (Windows SmartScreen uyarısı çıkarsa <em>Ek bilgi → Yine de çalıştır</em> de).<br />
+      2. İlk açılışta <code>yt-dlp</code> veya <code>FFmpeg</code> eksikse üstteki turuncu <strong>Eksik Araçları Kur</strong> butonuna tek tıkla.<br />
+      3. Tüm videolar, müzikler ve albüm klasörleri <code>İndirilenler\Kesit</code> içine kaydedilir.
     </div>
   </main>
 </body>
