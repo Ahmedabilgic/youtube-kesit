@@ -966,14 +966,27 @@
             </label>
           </div>
 
-          <button id="downloadBtn" class="btn btn-primary download-btn" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span id="downloadBtnLabel">MP4 İndir</span>
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+            <button id="downloadFullBtn" class="btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span id="downloadFullLabel">Tamamını İndir (MP4)</span>
+            </button>
+
+            <button id="downloadBtn" class="btn btn-primary download-btn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="3"></circle>
+                <circle cx="6" cy="18" r="3"></circle>
+                <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+              </svg>
+              <span id="downloadBtnLabel">Kesiti İndir (MP4)</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -1038,6 +1051,8 @@
         previewBtn: $("previewBtn"),
         previewLabel: $("previewLabel"),
         preciseToggle: $("preciseToggle"),
+        downloadFullBtn: $("downloadFullBtn"),
+        downloadFullLabel: $("downloadFullLabel"),
         downloadBtn: $("downloadBtn"),
         downloadBtnLabel: $("downloadBtnLabel"),
         toast: $("toast")
@@ -1153,11 +1168,16 @@
         els.qualityField.style.opacity = isVideo && state.mode === "online" ? "1" : "0.4";
         els.qualitySelect.disabled = !(isVideo && state.mode === "online");
 
+        const fullPrimary = state.mode === "online" && !els.clipEnabledToggle.checked;
+        els.downloadFullBtn.classList.toggle("btn-primary", fullPrimary);
+        els.downloadBtn.classList.toggle("btn-primary", !fullPrimary);
+
         if (state.mode === "local") {
-          els.downloadBtnLabel.textContent = `${fmtUpper} Olarak Kırp & Kaydet`;
+          els.downloadFullLabel.textContent = isVideo ? "Tamamını Dönüştür (MP4)" : `Tam Ses Çıkar (${fmtUpper})`;
+          els.downloadBtnLabel.textContent = `Kesiti Kırp (${fmtUpper})`;
         } else {
-          const clipOn = els.clipEnabledToggle.checked;
-          els.downloadBtnLabel.textContent = clipOn ? `Kesiti ${fmtUpper} İndir` : `Tam ${fmtUpper} İndir`;
+          els.downloadFullLabel.textContent = `Tamamını İndir (${fmtUpper})`;
+          els.downloadBtnLabel.textContent = `Kesiti İndir (${fmtUpper})`;
         }
       }
 
@@ -1426,6 +1446,13 @@
         els.videoTitle.textContent = "Video bilgisi alınıyor...";
         els.siteBadge.classList.remove("visible");
 
+        const isMusicSite = /(?:^|\.)(?:music\.youtube\.com|soundcloud\.com|bandcamp\.com)/i.test(raw);
+        if (isMusicSite) {
+          if (els.formatSelect.value === "mp4") els.formatSelect.value = "mp3";
+          els.clipEnabledToggle.checked = false;
+        }
+        updateUI();
+
         if (ytId) {
           mountYoutubePlayer(ytId);
         } else {
@@ -1681,18 +1708,19 @@
         }
       }
 
-      els.downloadBtn.addEventListener("click", async () => {
+      async function startDownloadJob(clipMode) {
         showError("");
         els.successBanner.classList.remove("visible");
 
-        if (state.mode === "online" && !state.onlineUrl) return showToast("Önce bir video linki yükle");
+        if (state.mode === "online" && !state.onlineUrl) return showToast("Önce bir video/müzik linki yükle");
         if (state.mode === "local" && !state.localToken) return showToast("Önce bir yerel video seç");
 
         els.downloadBtn.disabled = true;
+        els.downloadFullBtn.disabled = true;
         els.progressBox.classList.add("visible");
         els.progressFill.style.width = "4%";
         els.progressPct.textContent = "4%";
-        els.progressText.textContent = "Başlatılıyor...";
+        els.progressText.textContent = clipMode ? "Kesit başlatılıyor..." : "Tam indirme başlatılıyor...";
 
         try {
           const endpoint = state.mode === "online" ? "/api/download" : "/api/local/clip";
@@ -1701,7 +1729,7 @@
                 url: state.onlineUrl,
                 format: els.formatSelect.value,
                 quality: els.qualitySelect.value,
-                clip: els.clipEnabledToggle.checked,
+                clip: Boolean(clipMode),
                 start: fmtFull(state.startSec),
                 end: fmtFull(state.endSec),
                 precise: els.preciseToggle.checked,
@@ -1710,6 +1738,7 @@
               }
             : {
                 token: state.localToken,
+                clip: Boolean(clipMode),
                 format: els.formatSelect.value,
                 start: fmtFull(state.startSec),
                 end: fmtFull(state.endSec),
@@ -1730,9 +1759,13 @@
           showError(err.message);
         } finally {
           els.downloadBtn.disabled = false;
+          els.downloadFullBtn.disabled = false;
           setTimeout(() => els.progressBox.classList.remove("visible"), 900);
         }
-      });
+      }
+
+      els.downloadFullBtn.addEventListener("click", () => startDownloadJob(false));
+      els.downloadBtn.addEventListener("click", () => startDownloadJob(true));
 
       // Keyboard shortcuts
       window.addEventListener("keydown", (e) => {

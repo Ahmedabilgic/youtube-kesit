@@ -163,6 +163,15 @@ def update_job(job_id: str, **kwargs):
             JOBS[job_id].update(kwargs)
 
 
+def friendly_ytdlp_error(lines: list[str]) -> str:
+    joined = "\n".join(lines)
+    if "DRM" in joined or "not DRM protected" in joined:
+        return "Bu site DRM (telif şifrelemesi) korumalı olduğu için indirilemez. Müzik için YouTube / YouTube Music veya SoundCloud linki kullanabilirsin."
+    if "Sign in to confirm" in joined or "not a bot" in joined:
+        return "Site doğrulama istedi. Üstteki 'Tarayıcı Oturumu' menüsünden Chrome veya Edge seçip tekrar deneyebilirsin."
+    return lines[-1] if lines else "İndirme başarısız oldu."
+
+
 def run_online_download_job(job_id: str, params: dict):
     url = params["url"]
     fmt = params["format"]
@@ -196,9 +205,9 @@ def run_online_download_job(job_id: str, params: dict):
                 fexpr = "bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best"
             cmd += ["-f", fexpr, "--merge-output-format", "mp4"]
         else:
-            cmd += ["-f", "bestaudio/best", "-x", "--audio-format", fmt]
+            cmd += ["-f", "bestaudio/best", "-x", "--audio-format", fmt, "--add-metadata"]
             if fmt == "mp3":
-                cmd += ["--audio-quality", "0", "--postprocessor-args", "ExtractAudio:-b:a 320k"]
+                cmd += ["--audio-quality", "320K"]
             elif fmt == "m4a":
                 cmd += ["--audio-quality", "0"]
 
@@ -228,8 +237,7 @@ def run_online_download_job(job_id: str, params: dict):
 
         code = proc.wait()
         if code != 0:
-            err_msg = last_lines[-1] if last_lines else "İndirme başarısız oldu."
-            update_job(job_id, status="error", message=err_msg)
+            update_job(job_id, status="error", message=friendly_ytdlp_error(last_lines))
             return
 
         files = [p for p in tmpdir.iterdir() if p.is_file() and not p.name.endswith(".part")]
@@ -259,6 +267,7 @@ def run_online_download_job(job_id: str, params: dict):
 
 def run_local_cut_job(job_id: str, params: dict):
     src_path = Path(params["path"])
+    clip_enabled = bool(params.get("clip", True))
     start = params["start"]
     end = params["end"]
     fmt = params["format"]
@@ -270,35 +279,43 @@ def run_local_cut_job(job_id: str, params: dict):
         update_job(job_id, status="error", message="FFmpeg bulunamadı.")
         return
 
-    start_sec = parse_time_seconds(start)
-    end_sec = parse_time_seconds(end)
-    if start_sec is None or end_sec is None or end_sec <= start_sec:
-        update_job(job_id, status="error", message="Geçersiz başlangıç/bitiş zamanı.")
-        return
+    if clip_enabled:
+        start_sec = parse_time_seconds(start)
+        end_sec = parse_time_seconds(end)
+        if start_sec is None or end_sec is None or end_sec <= start_sec:
+            update_job(job_id, status="error", message="Geçersiz başlangıç/bitiş zamanı.")
+            return
+        clip_len = max(0.1, end_sec - start_sec)
+        tag = f"_{start.replace(':', '-')}_{end.replace(':', '-')}"
+        trim_flags = ["-ss", start, "-to", end]
+    else:
+        meta = probe_local_media(src_path)
+        clip_len = max(1.0, float(meta.get("duration") or 60.0))
+        tag = ""
+        trim_flags = []
 
-    clip_len = max(0.1, end_sec - start_sec)
-    tag = f"{start.replace(':', '-')}_{end.replace(':', '-')}"
-    base_name = custom_name or f"{src_path.stem}_{tag}"
+    base_name = custom_name or f"{src_path.stem}{tag}"
     ext = fmt if fmt in ("mp4", "mp3", "flac", "m4a", "wav") else "mp4"
     dest_path = unique_output_path(base_name, ext)
 
     try:
-        update_job(job_id, status="running", progress=10, message="Kırpılıyor...")
+        action_verb = "Kırpılıyor" if clip_enabled else "Dönüştürülüyor"
+        update_job(job_id, status="running", progress=10, message=f"{action_verb}...")
         cmd = [ffmpeg, "-y", "-hide_banner", "-progress", "pipe:1", "-nostats"]
 
         if fmt == "mp4":
-            if precise:
-                cmd += ["-ss", start, "-to", end, "-i", str(src_path), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(dest_path)]
+            if precise or not clip_enabled:
+                cmd += trim_flags + ["-i", str(src_path), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(dest_path)]
             else:
-                cmd += ["-ss", start, "-to", end, "-i", str(src_path), "-c", "copy", "-movflags", "+faststart", str(dest_path)]
+                cmd += trim_flags + ["-i", str(src_path), "-c", "copy", "-movflags", "+faststart", str(dest_path)]
         elif fmt == "mp3":
-            cmd += ["-ss", start, "-to", end, "-i", str(src_path), "-vn", "-c:a", "libmp3lame", "-b:a", "320k", str(dest_path)]
+            cmd += trim_flags + ["-i", str(src_path), "-vn", "-c:a", "libmp3lame", "-b:a", "320k", str(dest_path)]
         elif fmt == "flac":
-            cmd += ["-ss", start, "-to", end, "-i", str(src_path), "-vn", "-c:a", "flac", str(dest_path)]
+            cmd += trim_flags + ["-i", str(src_path), "-vn", "-c:a", "flac", str(dest_path)]
         elif fmt == "m4a":
-            cmd += ["-ss", start, "-to", end, "-i", str(src_path), "-vn", "-c:a", "aac", "-b:a", "256k", str(dest_path)]
+            cmd += trim_flags + ["-i", str(src_path), "-vn", "-c:a", "aac", "-b:a", "256k", str(dest_path)]
         elif fmt == "wav":
-            cmd += ["-ss", start, "-to", end, "-i", str(src_path), "-vn", "-c:a", "pcm_s16le", str(dest_path)]
+            cmd += trim_flags + ["-i", str(src_path), "-vn", "-c:a", "pcm_s16le", str(dest_path)]
 
         proc = subprocess.Popen(
             cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -311,7 +328,7 @@ def run_local_cut_job(job_id: str, params: dict):
                 try:
                     us = int(line.split("=", 1)[1])
                     pct = min(98.0, max(10.0, (us / 1_000_000.0 / clip_len) * 100.0))
-                    update_job(job_id, progress=round(pct, 1), message=f"Kırpılıyor %{pct:.0f}...")
+                    update_job(job_id, progress=round(pct, 1), message=f"{action_verb} %{pct:.0f}...")
                 except ValueError:
                     pass
 
@@ -319,7 +336,7 @@ def run_local_cut_job(job_id: str, params: dict):
         code = proc.wait()
         if code != 0 or not dest_path.is_file():
             err_lines = [l.strip() for l in stderr_txt.splitlines() if l.strip()]
-            update_job(job_id, status="error", message=err_lines[-1] if err_lines else "FFmpeg kırpma hatası.")
+            update_job(job_id, status="error", message=err_lines[-1] if err_lines else "FFmpeg hatası.")
             return
 
         update_job(
@@ -484,8 +501,8 @@ class StudioHandler(http.server.BaseHTTPRequestHandler):
                 cmd = ytdlp_base_cmd(browser) + ["--dump-single-json", url]
                 res = subprocess.run(cmd, capture_output=True, text=True, timeout=35)
                 if res.returncode != 0:
-                    err = (res.stderr or res.stdout or "Video bilgisi alınamadı.").strip().splitlines()[-1]
-                    self._send_json(502, {"error": err})
+                    lines = [l.strip() for l in (res.stderr or res.stdout or "").splitlines() if l.strip()]
+                    self._send_json(502, {"error": friendly_ytdlp_error(lines)})
                     return
                 info = json.loads(res.stdout)
                 self._send_json(200, {
@@ -669,13 +686,15 @@ class StudioHandler(http.server.BaseHTTPRequestHandler):
             if not fp or not fp.is_file():
                 self._send_json(404, {"error": "Önce bir yerel video seçin."})
                 return
+            clip_enabled = bool(body.get("clip", True))
             start = str(body.get("start") or "00:00:00").strip()
             end = str(body.get("end") or "00:00:30").strip()
-            s_sec = parse_time_seconds(start)
-            e_sec = parse_time_seconds(end)
-            if s_sec is None or e_sec is None or e_sec <= s_sec:
-                self._send_json(400, {"error": "Bitiş zamanı başlangıçtan büyük olmalı."})
-                return
+            if clip_enabled:
+                s_sec = parse_time_seconds(start)
+                e_sec = parse_time_seconds(end)
+                if s_sec is None or e_sec is None or e_sec <= s_sec:
+                    self._send_json(400, {"error": "Bitiş zamanı başlangıçtan büyük olmalı."})
+                    return
             fmt = str(body.get("format") or "mp4").lower()
             if fmt not in ("mp4", "mp3", "flac", "m4a", "wav"):
                 fmt = "mp4"
@@ -683,6 +702,7 @@ class StudioHandler(http.server.BaseHTTPRequestHandler):
             job_id = uuid.uuid4().hex[:12]
             params = {
                 "path": str(fp),
+                "clip": clip_enabled,
                 "start": start,
                 "end": end,
                 "format": fmt,
