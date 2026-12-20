@@ -391,12 +391,28 @@ class StudioHandler(http.server.BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
+    def _cors_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Range, X-Filename")
+
+    def do_OPTIONS(self):
+        self.close_connection = True
+        self.send_response(204)
+        self._cors_headers()
+        self.send_header("Content-Length", "0")
+        self.send_header("Connection", "close")
+        self.end_headers()
+
     def _send_json(self, code: int, payload: dict):
+        self.close_connection = True
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
+        self._cors_headers()
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(body)
 
@@ -715,6 +731,11 @@ class StudioHandler(http.server.BaseHTTPRequestHandler):
             self._send_json(200, {"job_id": job_id})
             return
 
+        if path == "/api/shutdown":
+            self._send_json(200, {"ok": True})
+            threading.Thread(target=self.server.shutdown, daemon=True).start()
+            return
+
         if path == "/api/open-folder":
             body = self._read_json() or {}
             job_id = str(body.get("job_id") or "").strip()
@@ -754,13 +775,43 @@ def launch_browser_app(url: str):
         pass
 
 
+class ReusableHTTPServer(http.server.ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
+def bind_server(preferred_port: int) -> tuple[ReusableHTTPServer, int]:
+    # If an older KesitStudio instance is running on preferred_port, ask it to exit cleanly
+    handed_off = False
+    try:
+        req = urllib.request.Request(f"http://{HOST}:{preferred_port}/api/shutdown", data=b"{}", method="POST")
+        urllib.request.urlopen(req, timeout=1.2).read()
+        handed_off = True
+    except Exception:
+        pass
+
+    if handed_off:
+        for _ in range(10):
+            try:
+                return ReusableHTTPServer((HOST, preferred_port), StudioHandler), preferred_port
+            except OSError:
+                time.sleep(0.2)
+
+    for candidate in range(preferred_port, preferred_port + 15):
+        try:
+            return ReusableHTTPServer((HOST, candidate), StudioHandler), candidate
+        except OSError:
+            continue
+    raise RuntimeError("Boş port bulunamadı.")
+
+
 def main():
-    server = http.server.ThreadingHTTPServer((HOST, PORT), StudioHandler)
-    url = f"http://{HOST}:{PORT}"
+    server, active_port = bind_server(PORT)
+    url = f"http://{HOST}:{active_port}"
     print("========================================================")
     print(f"  Kesit Stüdyosu çalışıyor: {url}")
     print(f"  İndirilenler klasörü   : {OUTPUT_DIR}")
-    print("  Kapatmak için bu pencereyi kapatabilir veya Ctrl+C yapabilirsin.")
+    print("  NOT: Bu pencereyi KAPATMA (alta küçültebilirsin).")
     print("========================================================")
     if os.environ.get("KESIT_NO_BROWSER") != "1":
         threading.Timer(0.6, lambda: launch_browser_app(url)).start()

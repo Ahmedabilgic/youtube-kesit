@@ -996,6 +996,15 @@
 
   <script>
     (() => {
+      const API = window.location.protocol === "file:" ? "http://127.0.0.1:8765" : "";
+      const apiUrl = (p) => `${API}${p}`;
+      const friendlyNetErr = (err) => {
+        const m = String((err && err.message) || err || "");
+        if (/failed to fetch|networkerror|load failed/i.test(m)) {
+          return "Arka plan sunucusuna bağlanılamadı. Lütfen klasördeki Baslat.bat (siyah pencere) açıkken tekrar dene.";
+        }
+        return m;
+      };
       const $ = (id) => document.getElementById(id);
       const els = {
         modeOnlineBtn: $("modeOnlineBtn"),
@@ -1251,7 +1260,7 @@
 
       // Open output folder
       async function openFolder(jobId = "") {
-        await fetch("/api/open-folder", {
+        await fetch(apiUrl("/api/open-folder"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ job_id: jobId })
@@ -1294,7 +1303,7 @@
           if (state.localToken) {
             state.usingHtmlVideo = true;
             els.stageEmpty.style.display = "none";
-            els.mainVideo.src = `/api/local/stream?token=${encodeURIComponent(state.localToken)}`;
+            els.mainVideo.src = apiUrl(`/api/local/stream?token=${encodeURIComponent(state.localToken)}`);
             els.mainVideo.classList.add("visible");
           } else {
             els.mainVideo.pause();
@@ -1322,7 +1331,7 @@
         setLoading(true, "Video akışı yükleniyor...");
 
         const browser = els.browserCookieSelect.value;
-        els.mainVideo.src = `/api/stream?url=${encodeURIComponent(url)}&browser=${encodeURIComponent(browser)}`;
+        els.mainVideo.src = apiUrl(`/api/stream?url=${encodeURIComponent(url)}&browser=${encodeURIComponent(browser)}`);
         els.mainVideo.classList.add("visible");
         els.altPlayerBtn.classList.toggle("visible", Boolean(state.youtubeId));
         els.altPlayerBtn.textContent = "YouTube oynatıcısına dön";
@@ -1446,7 +1455,11 @@
         els.videoTitle.textContent = "Video bilgisi alınıyor...";
         els.siteBadge.classList.remove("visible");
 
-        const isMusicSite = /(?:^|\.)(?:music\.youtube\.com|soundcloud\.com|bandcamp\.com)/i.test(raw);
+        let isMusicSite = false;
+        try {
+          const h = new URL(raw).hostname.toLowerCase();
+          isMusicSite = h === "music.youtube.com" || h.endsWith("soundcloud.com") || h.endsWith("bandcamp.com");
+        } catch (_) {}
         if (isMusicSite) {
           if (els.formatSelect.value === "mp4") els.formatSelect.value = "mp3";
           els.clipEnabledToggle.checked = false;
@@ -1462,7 +1475,7 @@
         // Fetch metadata from yt-dlp
         try {
           const browser = els.browserCookieSelect.value;
-          const res = await fetch(`/api/info?url=${encodeURIComponent(raw)}&browser=${encodeURIComponent(browser)}`);
+          const res = await fetch(apiUrl(`/api/info?url=${encodeURIComponent(raw)}&browser=${encodeURIComponent(browser)}`));
           const info = await res.json();
           if (res.ok && info) {
             if (info.title) els.videoTitle.textContent = info.title;
@@ -1508,7 +1521,7 @@
         els.stageEmpty.style.display = "none";
         els.ytPlayerMount.classList.remove("visible");
 
-        els.mainVideo.src = `/api/local/stream?token=${encodeURIComponent(meta.token)}`;
+        els.mainVideo.src = apiUrl(`/api/local/stream?token=${encodeURIComponent(meta.token)}`);
         els.mainVideo.classList.add("visible");
         els.mainVideo.onloadedmetadata = () => {
           const d = Math.floor(els.mainVideo.duration || meta.duration || 60);
@@ -1535,13 +1548,13 @@
         }
         showError("");
         try {
-          const res = await fetch("/api/local/pick", { method: "POST" });
+          const res = await fetch(apiUrl("/api/local/pick"), { method: "POST" });
           const data = await res.json();
           if (data.canceled) return;
           if (!res.ok) throw new Error(data.error || "Dosya seçilemedi.");
           applyLocalMeta(data);
         } catch (err) {
-          showError(err.message);
+          showError(friendlyNetErr(err));
         }
       });
 
@@ -1560,7 +1573,7 @@
         showError("");
         setLoading(true, `Yükleniyor: ${file.name}...`);
         try {
-          const res = await fetch("/api/local/upload", {
+          const res = await fetch(apiUrl("/api/local/upload"), {
             method: "POST",
             headers: { "X-Filename": encodeURIComponent(file.name) },
             body: file
@@ -1569,7 +1582,7 @@
           if (!res.ok) throw new Error(data.error || "Dosya yüklenemedi.");
           applyLocalMeta(data);
         } catch (err) {
-          showError(err.message);
+          showError(friendlyNetErr(err));
         } finally {
           setLoading(false);
         }
@@ -1687,24 +1700,35 @@
 
       // Run Download / Cut Job with Live Progress
       async function pollJob(jobId) {
+        let netErrors = 0;
         while (true) {
-          const res = await fetch(`/api/job/${jobId}`);
-          const job = await res.json();
-          const pct = Math.round(Number(job.progress) || 0);
-          els.progressFill.style.width = `${pct}%`;
-          els.progressPct.textContent = `${pct}%`;
-          els.progressText.textContent = job.message || "İşleniyor...";
+          try {
+            const res = await fetch(apiUrl(`/api/job/${jobId}`));
+            const job = await res.json();
+            netErrors = 0;
+            const pct = Math.round(Number(job.progress) || 0);
+            els.progressFill.style.width = `${pct}%`;
+            els.progressPct.textContent = `${pct}%`;
+            els.progressText.textContent = job.message || "İşleniyor...";
 
-          if (job.status === "done") {
-            const mb = ((job.output_size || 0) / (1024 * 1024)).toFixed(2);
-            showSuccess(`Kaydedildi: ${job.output_name} (${mb} MB) → İndirilenler\\Kesit`, jobId);
-            showToast("Tamamlandı!");
-            return;
+            if (job.status === "done") {
+              const mb = ((job.output_size || 0) / (1024 * 1024)).toFixed(2);
+              showSuccess(`Kaydedildi: ${job.output_name} (${mb} MB) → İndirilenler\\Kesit`, jobId);
+              showToast("Tamamlandı!");
+              return;
+            }
+            if (job.status === "error") {
+              throw new Error(job.message || "İşlem başarısız oldu.");
+            }
+          } catch (err) {
+            if (/failed to fetch|networkerror|load failed/i.test(String(err.message || ""))) {
+              netErrors += 1;
+              if (netErrors >= 3) throw err;
+            } else {
+              throw err;
+            }
           }
-          if (job.status === "error") {
-            throw new Error(job.message || "İşlem başarısız oldu.");
-          }
-          await new Promise((r) => setTimeout(r, 400));
+          await new Promise((r) => setTimeout(r, 450));
         }
       }
 
@@ -1723,7 +1747,7 @@
         els.progressText.textContent = clipMode ? "Kesit başlatılıyor..." : "Tam indirme başlatılıyor...";
 
         try {
-          const endpoint = state.mode === "online" ? "/api/download" : "/api/local/clip";
+          const endpoint = apiUrl(state.mode === "online" ? "/api/download" : "/api/local/clip");
           const payload = state.mode === "online"
             ? {
                 url: state.onlineUrl,
@@ -1756,7 +1780,7 @@
 
           await pollJob(data.job_id);
         } catch (err) {
-          showError(err.message);
+          showError(friendlyNetErr(err));
         } finally {
           els.downloadBtn.disabled = false;
           els.downloadFullBtn.disabled = false;
@@ -1807,13 +1831,15 @@
       }, 250);
 
       // Health check
-      fetch("/api/health").then((r) => r.json()).then((d) => {
+      fetch(apiUrl("/api/health")).then((r) => r.json()).then((d) => {
         state.isWindows = d.platform === "win32";
         if (!state.isWindows) els.nativePickBtn.style.display = "none";
         if (!d.yt_dlp || !d.ffmpeg) {
           showError(`Eksik araç algılandı (yt-dlp: ${d.yt_dlp ? "tamam" : "yok"}, ffmpeg: ${d.ffmpeg ? "tamam" : "yok"}). Lütfen Baslat.bat ile kurulumu çalıştırın.`);
         }
-      }).catch(() => {});
+      }).catch(() => {
+        showError("Arka plan sunucusu çalışmıyor — lütfen bu sayfayı klasördeki Baslat.bat dosyasına çift tıklayarak aç.");
+      });
 
       updateUI();
     })();
