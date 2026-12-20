@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f97316'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='3'/%3E%3Ccircle cx='10.5' cy='21.5' r='3'/%3E%3Cline x1='23.5' y1='8.5' x2='12.8' y2='19.2'/%3E%3Cline x1='17.8' y1='17.8' x2='23.5' y2='23.5'/%3E%3Cline x1='12.8' y1='12.8' x2='15.8' y2='15.8'/%3E%3C/g%3E%3C/svg%3E" />
-  <title>Kesit Stüdyosu (Windows) — İndir</title>
+  <title>Kesit Stüdyosu v2.6 (Windows) — İndir</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -19,7 +19,7 @@
     }
     .card {
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       background: #171a21;
       border: 1px solid #2c3240;
       border-radius: 18px;
@@ -77,31 +77,34 @@
         </svg>
       </div>
       <div>
-        <h1>Kesit Stüdyosu <span class="badge">v2.0 .EXE</span></h1>
-        <p class="sub">Tek dosya Windows uygulaması — .bat yok, Python yok, siyah pencere yok</p>
+        <h1>Kesit Stüdyosu <span class="badge">v2.6</span></h1>
+        <p class="sub">Kurulumlu Windows uygulaması + IDM tarzı tarayıcı köşe butonu</p>
       </div>
     </div>
 
     <ul>
-      <li><strong>Tam Playlist &amp; Albüm İndirme:</strong> YouTube ve YouTube Music albüm/playlist linklerini yapıştır, istediğin parçaları seç ve tek tıkla tamamını indir.</li>
-      <li><strong>1000+ Siteden Video &amp; Müzik:</strong> YouTube, Instagram, TikTok, X, Twitch, Reddit, Vimeo, SoundCloud — ister tamamını ister hassas saniye kesitini indir (MP4, 320 kbps MP3, FLAC, M4A, WAV).</li>
-      <li><strong>Yerel Video Kırpma:</strong> Bilgisayarındaki videoları FFmpeg ile anında kırp veya tam sesini çıkar.</li>
+      <li><strong>Tek Tıkla Kurulum:</strong> Masaüstü ve Başlat Menüsü kısayolu oluşturur, tarayıcı eklentisini kalıcı klasöre çıkarıp klasörü ve kurulum rehberini otomatik açar.</li>
+      <li><strong>IDM Tarzı Köşe Butonu:</strong> Tarayıcıda video oynayınca sağ üst köşede otomatik <strong>⬇ İndir</strong> / <strong>✂ Kesit Al</strong> butonu belirir; sekme açmadan arka planda indirir.</li>
+      <li><strong>Tam Playlist &amp; 1000+ Site:</strong> YouTube, YouTube Music (tüm albüm/playlist), Instagram, TikTok, X, Twitch, SoundCloud, canlı HLS (<code>.m3u8</code>) önizleme ve yerel video kırpma.</li>
     </ul>
 
     <div class="actions">
-      <a class="btn" href="https://github.com/Ahmedabilgic/youtube-kesit/raw/main/KesitStudio.exe" download="KesitStudio.exe">
-        KesitStudio.exe İndir (Windows 64-bit)
+      <a class="btn" href="https://github.com/Ahmedabilgic/youtube-kesit/raw/main/KesitStudio-Kurulum.exe" download="KesitStudio-Kurulum.exe">
+        KesitStudio-Kurulum.exe İndir (Kurulumlu — Önerilen)
+      </a>
+      <a class="btn btn-sec" href="https://github.com/Ahmedabilgic/youtube-kesit/raw/main/KesitStudio.exe" download="KesitStudio.exe">
+        Taşınabilir Sürüm: KesitStudio.exe (Kurulumsuz)
       </a>
       <a class="btn btn-sec" href="https://github.com/Ahmedabilgic/youtube-kesit/raw/main/KesitStudio-Windows.zip" download="KesitStudio-Windows.zip">
-        Alternatif: KesitStudio-Windows.zip İndir
+        Sıkıştırılmış Paket: KesitStudio-Windows.zip
       </a>
     </div>
 
     <div class="steps">
-      <strong>Nasıl kullanılır?</strong><br />
-      1. <code>KesitStudio.exe</code> dosyasını indirip çift tıkla (Windows SmartScreen uyarısı çıkarsa <em>Ek bilgi → Yine de çalıştır</em> de).<br />
-      2. İlk açılışta <code>yt-dlp</code> veya <code>FFmpeg</code> eksikse üstteki turuncu <strong>Eksik Araçları Kur</strong> butonuna tek tıkla.<br />
-      3. Tüm videolar, müzikler ve albüm klasörleri <code>İndirilenler\Kesit</code> içine kaydedilir.
+      <strong>Kurulum (30 saniye):</strong><br />
+      1. <code>KesitStudio-Kurulum.exe</code> dosyasını çalıştır (SmartScreen çıkarsa <em>Ek bilgi → Yine de çalıştır</em>).<br />
+      2. Kurulum bitince <code>Eklenti</code> klasörü ve adım adım bilgi ekranı otomatik açılır.<br />
+      3. Tarayıcıda <code>chrome://extensions</code> (Edge'de <code>edge://extensions</code>) → <strong>Geliştirici modu</strong> → açılan <code>Eklenti</code> klasörünü sürükle-bırak.
     </div>
   </main>
 </body>
